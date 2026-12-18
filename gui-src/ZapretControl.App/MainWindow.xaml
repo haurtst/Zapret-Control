@@ -1,0 +1,1160 @@
+<Window x:Class="ZapretControl.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:ZapretControl.App.ViewModels"
+        xmlns:app="clr-namespace:ZapretControl.App"
+        Title="Zapret Control"
+        Width="1400" Height="900" MinWidth="1080" MinHeight="720"
+        WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
+        Background="#070C17" Foreground="#F2F6FD"
+        FontFamily="Segoe UI Variable Text, Segoe UI"
+        TextOptions.TextFormattingMode="Display" UseLayoutRounding="True"
+        SnapsToDevicePixels="True" Icon="pack://application:,,,/Assets/app.ico">
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="0" ResizeBorderThickness="6" GlassFrameThickness="0" CornerRadius="0" UseAeroCaptionButtons="False" />
+    </WindowChrome.WindowChrome>
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <app:InverseBoolToVisibilityConverter x:Key="InverseBoolToVis" />
+
+        <Style x:Key="StrategyItemInteractiveStyle" TargetType="ListBoxItem" BasedOn="{StaticResource StrategyItemStyle}">
+            <Setter Property="ToolTip" Value="{Binding CheckedTooltip}" />
+            <Setter Property="AutomationProperties.Name" Value="{Binding DisplayName}" />
+        </Style>
+
+        <DataTemplate x:Key="StrategyRowTemplate" DataType="{x:Type vm:StrategyItemVm}">
+            <Grid MinHeight="64">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="42" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="86" />
+                    <ColumnDefinition Width="168" />
+                </Grid.ColumnDefinitions>
+
+                <Border Grid.Column="0" Width="32" Height="32" CornerRadius="10" HorizontalAlignment="Left" VerticalAlignment="Center" Background="{Binding StatusBackground}">
+                    <TextBlock Text="{Binding RankText}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="12.5" FontWeight="Bold" Foreground="{Binding StatusBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,10,0">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="{Binding DisplayName}" FontSize="15.5" FontWeight="SemiBold" Foreground="#F2F6FD" VerticalAlignment="Center" />
+                        <Border Background="#3D321A" CornerRadius="6" Padding="7,2" Margin="9,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsRecommended, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="★  ЛУЧШИЙ ВЫБОР" FontSize="9.5" FontWeight="Bold" Foreground="#FFD166" />
+                        </Border>
+                        <Border Background="#3B2A17" CornerRadius="6" Padding="7,2" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding IsNotRecommended, Converter={StaticResource BoolToVis}}">
+                            <TextBlock Text="НЕ РЕКОМЕНДУЕТСЯ" FontSize="9.5" FontWeight="Bold" Foreground="#FFC66D" />
+                        </Border>
+                    </StackPanel>
+                    <TextBlock Margin="0,4,0,0" FontSize="11.5" Foreground="#7D91AF" TextTrimming="CharacterEllipsis">
+                        <Run Text="{Binding FileName, Mode=OneWay}" /><Run Text="   ·   " Foreground="#435776" /><Run Text="{Binding MethodsLine, Mode=OneWay}" />
+                    </TextBlock>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" VerticalAlignment="Center" HorizontalAlignment="Right">
+                    <TextBlock Text="{Binding ScoreText}" FontSize="15.5" FontWeight="SemiBold" Foreground="#EFF5FE" HorizontalAlignment="Right" />
+                    <TextBlock Text="HTTP / TLS" FontSize="9.5" Foreground="#637895" HorizontalAlignment="Right" Margin="0,1,0,0" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="10,0,0,0">
+                    <Border Background="{Binding StatusBackground}" CornerRadius="8" Padding="9,4" HorizontalAlignment="Right">
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Width="6" Height="6" Fill="{Binding StatusBrush}" VerticalAlignment="Center" />
+                            <TextBlock Text="{Binding StatusLabel}" Margin="6,0,0,0" FontSize="11" FontWeight="SemiBold" Foreground="{Binding StatusBrush}" />
+                        </StackPanel>
+                    </Border>
+                    <TextBlock Text="{Binding RowMeta}" Margin="0,4,0,0" FontSize="10.5" Foreground="#7286A3" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Border BorderBrush="#22334D" BorderThickness="1" Background="#070C17">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="232" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Боковая панель -->
+            <Border Grid.Column="0" Background="{StaticResource BgSidebar}" BorderBrush="#17253C" BorderThickness="0,0,1,0">
+                <Grid Margin="18,26,18,18">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+
+                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="6,0,0,32">
+                        <Image Source="pack://application:,,,/Assets/app-256.png" Width="42" Height="42" RenderOptions.BitmapScalingMode="HighQuality" />
+                        <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="ZAPRET" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="18" FontWeight="Bold" Foreground="#F4F8FF" />
+                            <TextBlock Text="CONTROL" FontSize="9.5" FontWeight="SemiBold" Foreground="{StaticResource AccentGreen}" Margin="1,1,0,0" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1">
+                        <TextBlock Text="НАВИГАЦИЯ" Style="{StaticResource CaptionText}" Margin="12,0,0,10" />
+                        <RadioButton x:Name="NavHome" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="home" IsChecked="True" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource IconPower}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                </Viewbox>
+                                <TextBlock Text="Подключение" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavTest" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="test" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource IconTune}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                </Viewbox>
+                                <TextBlock Text="Проверка" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavPings" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="pings" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource IconPulse}" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" />
+                                </Viewbox>
+                                <TextBlock Text="Пинги" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavLog" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="log" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource IconLog}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                </Viewbox>
+                                <TextBlock Text="Журнал" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavUpdates" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="updates" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource IconUpdates}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                </Viewbox>
+                                <TextBlock Text="Обновления" Margin="12,0,0,0" VerticalAlignment="Center" />
+                                <Ellipse Width="7" Height="7" Fill="#FFD166" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding UpdateBannerVisible, Converter={StaticResource BoolToVis}}" />
+                            </StackPanel>
+                        </RadioButton>
+                        <RadioButton x:Name="NavAbout" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="about" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource IconInfo}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                </Viewbox>
+                                <TextBlock Text="О программе" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3">
+                        <Border Background="#0D192B" BorderBrush="#1C2E48" BorderThickness="1" CornerRadius="14" Padding="12,11">
+                            <StackPanel>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="7" Height="7" Fill="{Binding AccessStatusBrush}" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding AccessStatusText}" Foreground="#E4EDFB" FontSize="12" FontWeight="SemiBold" Margin="8,0,0,0" />
+                                </StackPanel>
+                                <TextBlock Text="{Binding AccessStatusDetail}" Foreground="#7E92AF" FontSize="10.5" TextWrapping="Wrap" Margin="15,4,0,0" LineHeight="15" />
+                            </StackPanel>
+                        </Border>
+                        <Grid Margin="6,14,4,0">
+                            <TextBlock Text="{Binding InstalledZapretVersion, StringFormat='zapret {0}'}" FontSize="10.5" Foreground="#5F7391" />
+                            <TextBlock Text="GUI 1.3" FontSize="10.5" Foreground="#5F7391" HorizontalAlignment="Right" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- Правая часть -->
+            <Grid Grid.Column="1">
+                <Grid.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                        <GradientStop Color="#0B1323" Offset="0" />
+                        <GradientStop Color="#080E1A" Offset="0.55" />
+                        <GradientStop Color="#0B1220" Offset="1" />
+                    </LinearGradientBrush>
+                </Grid.Background>
+
+                <!-- Мягкие цветовые пятна фона -->
+                <Ellipse Width="640" Height="640" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-360,-240,0" IsHitTestVisible="False">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#3A2BBFA0" Offset="0" />
+                            <GradientStop Color="#002BBFA0" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+                <Ellipse Width="560" Height="560" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-260,0,0,-310" IsHitTestVisible="False">
+                    <Ellipse.Fill>
+                        <RadialGradientBrush>
+                            <GradientStop Color="#3A445BFF" Offset="0" />
+                            <GradientStop Color="#00445BFF" Offset="1" />
+                        </RadialGradientBrush>
+                    </Ellipse.Fill>
+                </Ellipse>
+
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="38" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <!-- Перетаскиваемая строка заголовка -->
+                    <Grid Grid.Row="0" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,8,0">
+                            <Button Style="{StaticResource TitleBarButtonStyle}" Click="Minimize_Click" ToolTip="Свернуть"><TextBlock Text="&#xE921;" /></Button>
+                            <Button Style="{StaticResource TitleBarButtonStyle}" Click="Maximize_Click" ToolTip="Развернуть"><TextBlock x:Name="MaximizeGlyph" Text="&#xE922;" /></Button>
+                            <Button Style="{StaticResource CloseButtonStyle}" Click="Close_Click" ToolTip="Закрыть"><TextBlock Text="&#xE8BB;" /></Button>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Плашка ограниченного режима -->
+                    <Border Grid.Row="1" Margin="28,8,28,0" Background="#2F2715" BorderBrush="#6B5528" BorderThickness="1" CornerRadius="13" Padding="14,9" Visibility="{Binding AccessBannerVisible, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Viewbox Grid.Column="0" Width="17" Height="17" VerticalAlignment="Center">
+                                <Path Data="{StaticResource IconShield}" Fill="#FFC66D" />
+                            </Viewbox>
+                            <TextBlock Grid.Column="1" Margin="11,0,12,0" VerticalAlignment="Center" Foreground="#F5D9A7" FontSize="12.5" TextWrapping="Wrap" Text="Ограниченный режим. Для подключения и проверки нужны права администратора." />
+                            <Button Grid.Column="2" Style="{StaticResource SecondaryButtonStyle}" Height="32" Padding="13,0" FontSize="12" Click="Elevate_Click" Content="Перезапустить от администратора" />
+                        </Grid>
+                    </Border>
+
+                    <!-- Уведомление о новой версии zapret -->
+                    <Border Grid.Row="2" Margin="28,8,28,0" Background="#172541" BorderBrush="#3A5989" BorderThickness="1" CornerRadius="13" Padding="13,8" Visibility="{Binding UpdateBannerVisible, Converter={StaticResource BoolToVis}}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Width="32" Height="32" CornerRadius="10" Background="#263B61" VerticalAlignment="Center">
+                                <Viewbox Width="17" Height="17">
+                                    <Path Data="{StaticResource IconUpdates}" Fill="#A9BCFF" />
+                                </Viewbox>
+                            </Border>
+                            <StackPanel Grid.Column="1" Margin="11,0,12,0" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding UpdateBannerTitle}" Foreground="#EAF0FF" FontSize="12.5" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding UpdateBannerText}" Foreground="#A8BCDF" FontSize="11" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                            </StackPanel>
+                            <Button Grid.Column="2" Style="{StaticResource PrimaryButtonStyle}" Height="31" Padding="13,0" FontSize="11.5" Margin="0,0,7,0" Click="InstallUpdate_Click" IsEnabled="{Binding CanInstallUpdate}" Content="{Binding UpdateInstallButtonText}" ToolTip="Скачать официальный архив с GitHub, проверить SHA-256 и установить" />
+                            <Button Grid.Column="3" Style="{StaticResource SecondaryButtonStyle}" Height="31" Padding="12,0" FontSize="11.5" Click="GoUpdates_Click" Content="Что нового" />
+                        </Grid>
+                    </Border>
+
+                    <Grid Grid.Row="3">
+                        <!-- ================= ГЛАВНАЯ ================= -->
+                        <Grid x:Name="HomePage" Margin="30,8,30,22">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+
+                            <Grid Grid.Row="0" Margin="0,0,0,18">
+                                <StackPanel>
+                                    <TextBlock Text="Подключение" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="29" FontWeight="Bold" Foreground="#F4F8FF" />
+                                    <TextBlock Text="Выберите способ обхода и подключитесь одной кнопкой" FontSize="13.5" Foreground="{StaticResource TextSecondary}" Margin="0,5,0,0" />
+                                </StackPanel>
+                                <Border HorizontalAlignment="Right" VerticalAlignment="Center" Background="#0F1A2C" BorderBrush="#21324B" BorderThickness="1" CornerRadius="16" Padding="12,7">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="7" Height="7" Fill="{Binding GlobalStatusBrush}" VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding GlobalStatusText}" Margin="8,0,0,0" Foreground="#D6E1F2" FontSize="12.5" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <!-- Карточка выбранного способа и сводка -->
+                            <Grid Grid.Row="1" Height="262">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.18*" />
+                                    <ColumnDefinition Width="0.82*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" CornerRadius="24" BorderBrush="#263B5A" BorderThickness="1" Background="{StaticResource HeroGradient}" Padding="25,20,25,20">
+                                    <Grid>
+                                        <Ellipse Width="340" Height="340" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,-220,-170,0" IsHitTestVisible="False">
+                                            <Ellipse.Fill>
+                                                <RadialGradientBrush>
+                                                    <GradientStop Color="#3D6CF0BE" Offset="0" />
+                                                    <GradientStop Color="#006CF0BE" Offset="1" />
+                                                </RadialGradientBrush>
+                                            </Ellipse.Fill>
+                                        </Ellipse>
+                                        <Grid>
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto" />
+                                                <RowDefinition Height="*" />
+                                                <RowDefinition Height="Auto" />
+                                            </Grid.RowDefinitions>
+
+                                            <Grid Grid.Row="0">
+                                                <TextBlock Text="ВЫБРАННЫЙ СПОСОБ" Style="{StaticResource CaptionText}" VerticalAlignment="Center" />
+                                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                    <Border Background="#3D321A" CornerRadius="7" Padding="9,4" Margin="0,0,6,0" Visibility="{Binding SelectedIsRecommended, Converter={StaticResource BoolToVis}}">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Viewbox Width="10" Height="10" VerticalAlignment="Center">
+                                                                <Path Data="{StaticResource IconStar}" Fill="#FFD166" />
+                                                            </Viewbox>
+                                                            <TextBlock Text="ЛУЧШИЙ ВЫБОР" FontSize="9.5" FontWeight="Bold" Foreground="#FFD166" Margin="5,0,0,0" />
+                                                        </StackPanel>
+                                                    </Border>
+                                                    <Border Background="#3C2417" CornerRadius="7" Padding="9,4" Margin="0,0,6,0" Visibility="{Binding SelectedIsNotRecommended, Converter={StaticResource BoolToVis}}">
+                                                        <TextBlock Text="НЕ РЕКОМЕНДУЕТСЯ" FontSize="9.5" FontWeight="Bold" Foreground="#FFC66D" />
+                                                    </Border>
+                                                    <Border Background="#1B2B43" CornerRadius="7" Padding="9,4" Visibility="{Binding SelectedIsOutdated, Converter={StaticResource BoolToVis}}">
+                                                        <TextBlock Text="ПО ПРОШЛОМУ ОТЧЁТУ" FontSize="9.5" FontWeight="Bold" Foreground="#9AB1D2" />
+                                                    </Border>
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <Grid Grid.Row="1" Margin="0,5,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,12,0">
+                                                    <TextBlock Text="{Binding SelectedDisplayName}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="35" FontWeight="Bold" Foreground="#F5F9FF" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedDisplayName}" />
+                                                    <StackPanel Orientation="Horizontal" Margin="1,3,0,0">
+                                                        <TextBlock Text="{Binding SelectedFileName}" FontSize="12" Foreground="#90A5C4" />
+                                                        <TextBlock Text="  ·  " FontSize="12" Foreground="#4C6283" />
+                                                        <TextBlock Text="{Binding SelectedRulesText}" FontSize="12" Foreground="#90A5C4" />
+                                                    </StackPanel>
+                                                    <ItemsControl ItemsSource="{Binding SelectedItem.Tags}" Margin="0,11,0,0" HorizontalAlignment="Left">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Background="#1A2C47" CornerRadius="7" Padding="9,4" Margin="0,0,6,5">
+                                                                    <TextBlock Text="{Binding}" FontSize="11.5" FontWeight="Medium" Foreground="#BAD0ED" />
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                                <Border Grid.Column="1" Width="150" VerticalAlignment="Center" Background="#0B1628" BorderBrush="#223754" BorderThickness="1" CornerRadius="16" Padding="12,10">
+                                                    <StackPanel>
+                                                        <TextBlock Text="РЕЗУЛЬТАТ ТЕСТА" FontSize="9" FontWeight="SemiBold" Foreground="#768CAB" HorizontalAlignment="Center" />
+                                                        <TextBlock Text="{Binding SelectedScoreText}" FontSize="22" FontWeight="Bold" Foreground="#F1F7FF" HorizontalAlignment="Center" Margin="0,3,0,0" />
+                                                        <ProgressBar Style="{StaticResource SlimProgressStyle}" Height="5" Margin="2,7,2,0" Maximum="1" Value="{Binding SelectedScoreFraction, Mode=OneWay}" Foreground="{Binding SelectedStatusBrush}" Background="#1C2D46" />
+                                                        <TextBlock Text="{Binding SelectedPingText}" FontSize="10.5" Foreground="#8095B3" HorizontalAlignment="Center" Margin="0,6,0,0" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+
+                                            <Grid Grid.Row="2" Margin="0,10,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Button Grid.Column="0" x:Name="ConnectButton" Height="52" MinWidth="190" Padding="22,0" Click="ConnectButton_Click" IsEnabled="{Binding CanInteract}" ToolTip="Подключить или отключить выбранный способ (двойной щелчок по строке списка тоже подключает)">
+                                                    <Button.Style>
+                                                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                            <Style.Triggers>
+                                                                <DataTrigger Binding="{Binding IsSelectedActive}" Value="True">
+                                                                    <Setter Property="Background" Value="{StaticResource DangerGradient}" />
+                                                                    <Setter Property="Foreground" Value="#2C0B11" />
+                                                                </DataTrigger>
+                                                            </Style.Triggers>
+                                                        </Style>
+                                                    </Button.Style>
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Viewbox Width="17" Height="17" VerticalAlignment="Center">
+                                                            <Path Data="{StaticResource IconPower}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
+                                                        </Viewbox>
+                                                        <TextBlock Text="{Binding ConnectButtonText}" Margin="9,0,0,0" VerticalAlignment="Center" FontSize="14.5" FontWeight="Bold" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <StackPanel Grid.Column="1" Margin="17,0,0,0" VerticalAlignment="Center">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Ellipse Width="7" Height="7" Fill="{Binding HeroStatusBrush}" VerticalAlignment="Center" />
+                                                        <TextBlock Text="{Binding HeroStatusTitle}" Margin="8,0,0,0" FontSize="14.5" FontWeight="SemiBold" Foreground="{Binding HeroStatusBrush}" TextTrimming="CharacterEllipsis" />
+                                                    </StackPanel>
+                                                    <TextBlock Text="{Binding HeroStatusSubtitle}" ToolTip="{Binding HeroStatusSubtitle}" Foreground="#94A8C5" FontSize="11.8" TextWrapping="Wrap" LineHeight="16.5" Margin="15,3,0,0" MaxHeight="35" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </Grid>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Сводка проверок -->
+                                <Border Grid.Column="1" Margin="16,0,0,0" Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="24" Padding="22,18">
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="*" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <Grid Grid.Row="0">
+                                            <TextBlock Text="Сводка проверок" FontSize="15" FontWeight="SemiBold" Foreground="#EAF2FD" VerticalAlignment="Center" />
+                                            <Border HorizontalAlignment="Right" Background="#172740" CornerRadius="8" Padding="9,4">
+                                                <TextBlock Text="{Binding LatestTestShortText}" FontSize="10.5" Foreground="#9AB0D0" />
+                                            </Border>
+                                        </Grid>
+
+                                        <StackPanel Grid.Row="1" Margin="0,6,0,0">
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="{Binding WorksCount}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="54" FontWeight="Bold" Foreground="{StaticResource BrandGradient}" LineHeight="59" />
+                                                <StackPanel Margin="12,10,0,0">
+                                                    <TextBlock Text="{Binding SummaryNoun}" FontSize="18" FontWeight="SemiBold" Foreground="#F0F6FE" />
+                                                    <TextBlock Text="{Binding SummaryVerb}" FontSize="12.5" Foreground="#97ACC9" Margin="0,1,0,0" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <TextBlock Text="Полностью пройдены все HTTP/TLS-проверки" FontSize="11.5" Foreground="#788CA9" Margin="2,0,0,0" />
+                                            <WrapPanel Margin="0,10,0,0">
+                                                <Border Background="#0B1729" CornerRadius="9" Padding="8,5" Margin="0,0,6,6">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding WorksCount}" FontSize="13.5" FontWeight="Bold" Foreground="#68F0B4" />
+                                                        <TextBlock Text="Полностью" FontSize="10.3" Foreground="#8CA1BD" Margin="5,1,0,0" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Background="#0B1729" CornerRadius="9" Padding="8,5" Margin="0,0,6,6">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding AlmostCount}" FontSize="13.5" FontWeight="Bold" Foreground="#7DDCFF" />
+                                                        <TextBlock Text="Почти" FontSize="10.3" Foreground="#8CA1BD" Margin="5,1,0,0" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Background="#0B1729" CornerRadius="9" Padding="8,5" Margin="0,0,6,6">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding UnstableCount}" FontSize="13.5" FontWeight="Bold" Foreground="#FFC66D" />
+                                                        <TextBlock Text="С перебоями" FontSize="10.3" Foreground="#8CA1BD" Margin="5,1,0,0" />
+                                                    </StackPanel>
+                                                </Border>
+                                                <Border Background="#0B1729" CornerRadius="9" Padding="8,5" Margin="0,0,6,6">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <TextBlock Text="{Binding FailedCount}" FontSize="13.5" FontWeight="Bold" Foreground="#FF8D99" />
+                                                        <TextBlock Text="Не работают" FontSize="10.3" Foreground="#8CA1BD" Margin="5,1,0,0" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </WrapPanel>
+                                        </StackPanel>
+
+                                        <Button Grid.Row="2" Height="40" Margin="0,8,0,0" Click="RunAllTests_Click" IsEnabled="{Binding CanInteract}">
+                                            <Button.Style>
+                                                <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                    <Setter Property="Height" Value="40" />
+                                                    <Setter Property="FontSize" Value="13" />
+                                                </Style>
+                                            </Button.Style>
+                                            <StackPanel Orientation="Horizontal">
+                                                <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+                                                    <Path Data="{StaticResource IconBolt}" Fill="#061C14" />
+                                                </Viewbox>
+                                                <TextBlock Text="Проверить все способы" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                            </StackPanel>
+                                        </Button>
+                                    </Grid>
+                                </Border>
+                            </Grid>
+
+                            <!-- Заголовок списка -->
+                            <Grid Grid.Row="2" Margin="0,18,0,10">
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Способы обхода" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="20" FontWeight="SemiBold" Foreground="#F0F6FE" />
+                                    <TextBlock Text="{Binding BoardSummaryText}" FontSize="11.8" Foreground="#8497B4" Margin="0,3,0,0" TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Grid Width="184" Height="38" Margin="0,0,10,0">
+                                        <TextBox x:Name="SearchBox" Style="{StaticResource SearchBoxStyle}" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" />
+                                        <Viewbox Width="15" Height="15" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="13,0,0,0" IsHitTestVisible="False">
+                                            <Path Data="{StaticResource IconSearch}" Fill="#7186A4" />
+                                        </Viewbox>
+                                        <TextBlock Text="Поиск по способу…" Foreground="#637894" FontSize="12.5" Margin="36,0,0,1" VerticalAlignment="Center" IsHitTestVisible="False">
+                                            <TextBlock.Style>
+                                                <Style TargetType="TextBlock">
+                                                    <Setter Property="Visibility" Value="Collapsed" />
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                                            <Setter Property="Visibility" Value="Visible" />
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </TextBlock.Style>
+                                        </TextBlock>
+                                    </Grid>
+                                    <RadioButton x:Name="FilterAll" GroupName="StatusFilter" Style="{StaticResource FilterRadioStyle}" Content="Все" Tag="All" IsChecked="True" Checked="Filter_Checked" />
+                                    <RadioButton x:Name="FilterWorking" GroupName="StatusFilter" Style="{StaticResource FilterRadioStyle}" Content="Рабочие" Tag="Working" Checked="Filter_Checked" />
+                                    <RadioButton x:Name="FilterIssues" GroupName="StatusFilter" Style="{StaticResource FilterRadioStyle}" Content="Проблемные" Tag="Issues" Checked="Filter_Checked" />
+                                    <RadioButton x:Name="FilterUntested" GroupName="StatusFilter" Style="{StaticResource FilterRadioStyle}" Content="Без проверки" Tag="Untested" Checked="Filter_Checked" />
+                                </StackPanel>
+                            </Grid>
+
+                            <!-- Список способов -->
+                            <Grid Grid.Row="3">
+                                <ListBox x:Name="StrategyList" ItemsSource="{Binding VisibleStrategies}" SelectedItem="{Binding SelectedItem, Mode=TwoWay}" ItemTemplate="{StaticResource StrategyRowTemplate}" ItemContainerStyle="{StaticResource StrategyItemInteractiveStyle}" Style="{StaticResource StrategyListStyle}" SelectionMode="Single" MouseDoubleClick="StrategyList_MouseDoubleClick" />
+                                <Border Background="#0E182A" BorderBrush="#1E2F49" BorderThickness="1" CornerRadius="16" Visibility="{Binding HasVisibleStrategies, Converter={StaticResource InverseBoolToVis}}">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                                        <Border Width="46" Height="46" CornerRadius="14" Background="#172740" HorizontalAlignment="Center">
+                                            <Viewbox Width="21" Height="21">
+                                                <Path Data="{StaticResource IconSearch}" Fill="#7288A8" />
+                                            </Viewbox>
+                                        </Border>
+                                        <TextBlock Text="Ничего не найдено" FontSize="16" FontWeight="SemiBold" Foreground="#DCE7F7" HorizontalAlignment="Center" Margin="0,12,0,0" />
+                                        <TextBlock Text="Измените запрос или выберите другой фильтр" FontSize="12" Foreground="#7C90AE" HorizontalAlignment="Center" Margin="0,4,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Grid>
+
+                        <!-- ================= ПРОВЕРКА ================= -->
+                        <Grid x:Name="TestPage" Margin="30,8,30,22" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0" Margin="0,0,0,16">
+                                <TextBlock Text="Проверка способов" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="29" FontWeight="Bold" Foreground="#F4F8FF" />
+                                <TextBlock Text="Проверяем HTTP, TLS и Ping по целям из utils\targets.txt" FontSize="13.5" Foreground="{StaticResource TextSecondary}" Margin="0,5,0,0" />
+                            </StackPanel>
+
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,-8,0" Padding="0,0,8,0">
+                                <StackPanel>
+                                    <!-- Последний результат -->
+                                    <Border Background="#102B25" BorderBrush="#266554" BorderThickness="1" CornerRadius="18" Padding="16,13" Margin="0,0,0,14" Visibility="{Binding HasLastRun, Converter={StaticResource BoolToVis}}">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="38" Height="38" CornerRadius="12" Background="#1A4B3E" VerticalAlignment="Center">
+                                                <Viewbox Width="19" Height="19">
+                                                    <Path Data="{StaticResource IconCheck}" Fill="#68F0B4" />
+                                                </Viewbox>
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="13,0,12,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding LastRunTitle}" FontSize="15.5" FontWeight="SemiBold" Foreground="#8DF3C8" />
+                                                <TextBlock Text="{Binding LastRunSummary}" FontSize="12.2" Foreground="#D7E8E5" TextWrapping="Wrap" Margin="0,3,0,0" />
+                                                <TextBlock Text="{Binding LastRunMeta}" FontSize="10.7" Foreground="#83A4A2" Margin="0,3,0,0" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Style="{StaticResource SecondaryButtonStyle}" Height="36" Padding="14,0" FontSize="12" Click="GoHome_Click" Content="К способам" VerticalAlignment="Center" />
+                                        </Grid>
+                                    </Border>
+
+                                    <!-- Запуск проверки -->
+                                    <StackPanel Visibility="{Binding IsTesting, Converter={StaticResource InverseBoolToVis}}">
+                                        <Border Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="22" Padding="23,20">
+                                            <Grid>
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="1.08*" />
+                                                    <ColumnDefinition Width="0.92*" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Grid.Column="0" Margin="0,0,22,0">
+                                                    <TextBlock Text="ПОЛНАЯ ПРОВЕРКА" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource AccentGreen}" />
+                                                    <TextBlock Text="Все способы и цели" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24" FontWeight="Bold" Foreground="#F3F8FF" Margin="0,6,0,0" />
+                                                    <TextBlock Foreground="#9BB0CC" FontSize="12.5" TextWrapping="Wrap" LineHeight="19" Margin="0,6,0,0" Text="Проверим каждый способ: HTTP/1.1, TLS 1.2, TLS 1.3 и Ping. Новые результаты сохранятся в utils\test results и обновят список." />
+                                                    <Button Height="46" Margin="0,15,0,0" HorizontalAlignment="Left" Padding="22,0" Click="RunAllTests_Click" IsEnabled="{Binding CanInteract}">
+                                                        <Button.Style>
+                                                            <Style TargetType="Button" BasedOn="{StaticResource PrimaryButtonStyle}">
+                                                                <Setter Property="Height" Value="46" />
+                                                            </Style>
+                                                        </Button.Style>
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <Viewbox Width="15" Height="15" VerticalAlignment="Center">
+                                                                <Path Data="{StaticResource IconPlay}" Fill="#061C14" />
+                                                            </Viewbox>
+                                                            <TextBlock Text="Запустить проверку" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                        </StackPanel>
+                                                    </Button>
+                                                </StackPanel>
+                                                <Border Grid.Column="1" Background="#0B1729" BorderBrush="#1F324E" BorderThickness="1" CornerRadius="16" Padding="18,15">
+                                                    <StackPanel>
+                                                        <TextBlock Text="ТОЧЕЧНАЯ ПРОВЕРКА" FontSize="9.5" FontWeight="SemiBold" Foreground="#8296FF" />
+                                                        <TextBlock Text="{Binding SelectedDisplayName}" FontSize="19" FontWeight="SemiBold" Foreground="#EEF5FE" Margin="0,6,0,0" TextTrimming="CharacterEllipsis" />
+                                                        <TextBlock Text="Проверить только этот способ по всем целям. Результаты остальных способов не изменятся." FontSize="11.7" Foreground="#8FA4C2" TextWrapping="Wrap" LineHeight="17" Margin="0,5,0,0" />
+                                                        <Button Style="{StaticResource SecondaryButtonStyle}" Height="38" Margin="0,13,0,0" HorizontalAlignment="Left" Padding="16,0" FontSize="12.2" Click="RunSelectedTest_Click" IsEnabled="{Binding CanInteract}" Content="{Binding SelectedTestButtonText}" ToolTip="{Binding SelectedTestButtonText}" />
+                                                    </StackPanel>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+
+                                        <Border Background="#0E2533" BorderBrush="#1D4659" BorderThickness="1" CornerRadius="14" Padding="14,11" Margin="0,13,0,15">
+                                            <StackPanel Orientation="Horizontal">
+                                                <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                                                    <Path Data="{StaticResource IconShield}" Fill="#7DDCFF" />
+                                                </Viewbox>
+                                                <TextBlock Text="{Binding TestRestoreHint}" Foreground="#B4D9E9" FontSize="12.2" TextWrapping="Wrap" Margin="11,0,0,0" VerticalAlignment="Center" MaxWidth="850" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="1.08*" />
+                                                <ColumnDefinition Width="0.92*" />
+                                            </Grid.ColumnDefinitions>
+                                            <!-- Цели -->
+                                            <Border Grid.Column="0" Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="20" Padding="19,16" Margin="0,0,8,0">
+                                                <StackPanel>
+                                                    <Grid Margin="0,0,0,12">
+                                                        <TextBlock Text="Цели проверки" FontSize="17" FontWeight="SemiBold" Foreground="#EEF5FE" />
+                                                        <TextBlock Text="{Binding TargetFileSummary}" FontSize="11" Foreground="#8398B6" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                    <ItemsControl ItemsSource="{Binding TargetGroups}">
+                                                        <ItemsControl.ItemsPanel>
+                                                            <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                                                        </ItemsControl.ItemsPanel>
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <Border Background="#0B1729" BorderBrush="#1A2B43" BorderThickness="1" CornerRadius="12" Padding="11,9" Margin="0,0,7,7">
+                                                                    <StackPanel>
+                                                                        <Grid>
+                                                                            <StackPanel Orientation="Horizontal">
+                                                                                <Ellipse Width="7" Height="7" Fill="{Binding AccentBrush}" VerticalAlignment="Center" />
+                                                                                <TextBlock Text="{Binding Name}" FontSize="12.5" FontWeight="SemiBold" Foreground="#E8F1FC" Margin="7,0,0,0" />
+                                                                            </StackPanel>
+                                                                            <TextBlock Text="{Binding CountText}" FontSize="10.5" Foreground="#7E93B1" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                                        </Grid>
+                                                                        <TextBlock Text="{Binding HostsLine}" FontSize="10.2" Foreground="#7287A5" TextWrapping="Wrap" LineHeight="14.5" Margin="14,4,0,0" />
+                                                                    </StackPanel>
+                                                                </Border>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                    <Button Style="{StaticResource GhostButtonStyle}" Height="30" HorizontalAlignment="Left" Margin="0,4,0,0" Padding="0,0,0,0" Click="OpenTargets_Click">
+                                                        <TextBlock Text="Открыть utils\targets.txt  →" FontSize="11.5" />
+                                                    </Button>
+                                                </StackPanel>
+                                            </Border>
+                                            <!-- История -->
+                                            <Border Grid.Column="1" Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="20" Padding="19,16" Margin="8,0,0,0">
+                                                <StackPanel>
+                                                    <Grid Margin="0,0,0,11">
+                                                        <TextBlock Text="История проверок" FontSize="17" FontWeight="SemiBold" Foreground="#EEF5FE" />
+                                                        <TextBlock Text="{Binding LatestTestShortText}" FontSize="11" Foreground="#8398B6" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                                    </Grid>
+                                                    <ScrollViewer MaxHeight="160" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                                        <ItemsControl ItemsSource="{Binding Reports}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <Border Background="#0B1729" BorderBrush="#1A2B43" BorderThickness="1" CornerRadius="11" Padding="11,8" Margin="0,0,6,6">
+                                                                        <Grid>
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition Width="*" />
+                                                                                <ColumnDefinition Width="Auto" />
+                                                                            </Grid.ColumnDefinitions>
+                                                                            <StackPanel>
+                                                                                <TextBlock Text="{Binding TimestampText}" FontSize="11.8" FontWeight="SemiBold" Foreground="#DCE8F8" />
+                                                                                <TextBlock Text="{Binding BestLine}" FontSize="10.7" Foreground="#80DDB8" Margin="0,3,0,0" />
+                                                                            </StackPanel>
+                                                                            <Button Grid.Column="1" Style="{StaticResource SecondaryButtonStyle}" Height="28" Padding="10,0" FontSize="10.5" VerticalAlignment="Center" Tag="{Binding FilePath}" Click="OpenReport_Click" Content="Открыть" ToolTip="{Binding FileName}" />
+                                                                        </Grid>
+                                                                    </Border>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </ScrollViewer>
+                                                    <Button Style="{StaticResource GhostButtonStyle}" Height="30" HorizontalAlignment="Left" Margin="0,4,0,0" Click="OpenResults_Click">
+                                                        <TextBlock Text="Открыть папку с отчётами  →" FontSize="11.5" />
+                                                    </Button>
+                                                </StackPanel>
+                                            </Border>
+                                        </Grid>
+                                    </StackPanel>
+
+                                    <!-- Идёт проверка -->
+                                    <Border Background="{StaticResource HeroGradient}" BorderBrush="#2B4568" BorderThickness="1" CornerRadius="24" Padding="28,23" Visibility="{Binding IsTesting, Converter={StaticResource BoolToVis}}">
+                                        <StackPanel>
+                                            <Grid>
+                                                <StackPanel>
+                                                    <TextBlock Text="ПРОВЕРКА ИДЁТ" FontSize="10.5" FontWeight="SemiBold" Foreground="{StaticResource AccentGreen}" />
+                                                    <TextBlock Text="{Binding TestHeadline}" FontSize="14" Foreground="#A8BEDB" Margin="0,9,0,0" />
+                                                    <TextBlock Text="{Binding TestCurrentName}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="36" FontWeight="Bold" Foreground="#F5F9FF" Margin="0,1,0,0" TextTrimming="CharacterEllipsis" />
+                                                </StackPanel>
+                                                <TextBlock Text="{Binding TestPercentText}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="38" FontWeight="Bold" Foreground="{StaticResource BrandGradient}" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                                            </Grid>
+                                            <ProgressBar Style="{StaticResource SlimProgressStyle}" Height="10" Margin="0,15,0,0" Minimum="0" Maximum="100" Value="{Binding TestPercent, Mode=OneWay}" />
+                                            <Grid Margin="0,10,0,0">
+                                                <TextBlock Text="{Binding TestDetailText}" FontSize="12.5" Foreground="#9CB1CE" />
+                                                <TextBlock Text="{Binding TestElapsedText}" FontSize="12" Foreground="#8198B8" HorizontalAlignment="Right" />
+                                            </Grid>
+                                            <TextBlock Text="{Binding TestCompletedCountText}" FontSize="11.5" Foreground="#7F94B1" Margin="0,5,0,0" />
+
+                                            <Border Background="#0B1628" BorderBrush="#1D314C" BorderThickness="1" CornerRadius="15" Padding="15,12" Margin="0,18,0,0">
+                                                <StackPanel>
+                                                    <TextBlock Text="УЖЕ ГОТОВО" FontSize="9.5" FontWeight="SemiBold" Foreground="#7D92B0" />
+                                                    <TextBlock Text="Первые результаты появятся после завершения первого способа." Foreground="#7489A6" FontSize="12" Margin="0,7,0,0" Visibility="{Binding HasLiveLines, Converter={StaticResource InverseBoolToVis}}" />
+                                                    <ItemsControl ItemsSource="{Binding LiveLines}" Margin="0,4,0,0">
+                                                        <ItemsControl.ItemTemplate>
+                                                            <DataTemplate>
+                                                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                                                    <TextBlock Text="{Binding Glyph}" Width="18" Foreground="{Binding Foreground}" FontSize="12.5" FontWeight="Bold" />
+                                                                    <TextBlock Text="{Binding Text}" Foreground="{Binding Foreground}" FontSize="12.2" />
+                                                                </StackPanel>
+                                                            </DataTemplate>
+                                                        </ItemsControl.ItemTemplate>
+                                                    </ItemsControl>
+                                                </StackPanel>
+                                            </Border>
+
+                                            <Grid Margin="0,18,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="Auto" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <Button Grid.Column="0" Style="{StaticResource SecondaryButtonStyle}" Height="42" Padding="18,0" Click="CancelTests_Click">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Viewbox Width="12" Height="12" VerticalAlignment="Center">
+                                                            <Path Data="{StaticResource IconStop}" Fill="#FF8D99" />
+                                                        </Viewbox>
+                                                        <TextBlock Text="Остановить проверку" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                                    </StackPanel>
+                                                </Button>
+                                                <TextBlock Grid.Column="1" Text="{Binding TestRestoreHint}" FontSize="11.5" Foreground="#8EA4C2" TextWrapping="Wrap" VerticalAlignment="Center" Margin="18,0,0,0" MaxHeight="38" />
+                                            </Grid>
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+
+                        <!-- ================= ПИНГИ РЕСУРСОВ ================= -->
+                        <Grid x:Name="PingsPage" Margin="30,8,30,22" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="Пинги ресурсов" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="29" FontWeight="Bold" Foreground="#F4F8FF" />
+                                    <TextBlock Text="ICMP-задержка до Discord, YouTube, Google и Cloudflare из utils\targets.txt" FontSize="13.5" Foreground="{StaticResource TextSecondary}" Margin="0,5,0,0" />
+                                </StackPanel>
+                                <Button HorizontalAlignment="Right" VerticalAlignment="Center" Style="{StaticResource PrimaryButtonStyle}" Height="40" Padding="18,0" Click="PingRefresh_Click" IsEnabled="{Binding CanPing}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Viewbox Width="17" Height="17" VerticalAlignment="Center">
+                                            <Path Data="{StaticResource IconPulse}" Stroke="#061C14" StrokeThickness="2.2" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" />
+                                        </Viewbox>
+                                        <TextBlock Text="{Binding PingButtonText}" Margin="9,0,0,0" VerticalAlignment="Center" />
+                                    </StackPanel>
+                                </Button>
+                            </Grid>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,-8,0" Padding="0,0,8,0">
+                                <StackPanel>
+                                    <Border Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="18" Padding="18,10" Margin="0,0,0,11">
+                                        <StackPanel>
+                                            <UniformGrid Columns="4">
+                                                <StackPanel>
+                                                    <TextBlock Text="ОТВЕЧАЮТ" Style="{StaticResource CaptionText}" />
+                                                    <TextBlock Text="{Binding PingRespondedText}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="23" FontWeight="Bold" Foreground="#68F0B4" Margin="0,3,0,0" />
+                                                    <TextBlock Text="ресурсов из targets.txt" FontSize="10.5" Foreground="#7389A8" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                                <StackPanel>
+                                                    <TextBlock Text="СРЕДНИЙ ПИНГ" Style="{StaticResource CaptionText}" />
+                                                    <TextBlock Text="{Binding PingAverageText}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="23" FontWeight="Bold" Foreground="#7DDCFF" Margin="0,3,0,0" />
+                                                    <TextBlock Text="по успешным ответам" FontSize="10.5" Foreground="#7389A8" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                                <StackPanel>
+                                                    <TextBlock Text="МИНИМУМ" Style="{StaticResource CaptionText}" />
+                                                    <TextBlock Text="{Binding PingMinText}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="23" FontWeight="Bold" Foreground="#A7B9FF" Margin="0,3,0,0" />
+                                                    <TextBlock Text="лучший отклик" FontSize="10.5" Foreground="#7389A8" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                                <StackPanel>
+                                                    <TextBlock Text="ПРОВЕРКА" Style="{StaticResource CaptionText}" />
+                                                    <TextBlock Text="{Binding PingLastCheckText}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="23" FontWeight="Bold" Foreground="#EAF2FD" Margin="0,3,0,0" />
+                                                    <TextBlock Text="обновление раз в 30 секунд" FontSize="10.5" Foreground="#7389A8" Margin="0,2,0,0" />
+                                                </StackPanel>
+                                            </UniformGrid>
+                                            <Border Height="1" Background="#1B2C45" Margin="0,11,0,9" />
+                                            <TextBlock Text="{Binding PingStatusLine}" FontSize="11.5" Foreground="#8FA6C5" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <ItemsControl ItemsSource="{Binding PingGroups}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="20" Padding="17,10" Margin="0,0,10,9">
+                                                    <StackPanel>
+                                                        <Grid Margin="0,0,0,10">
+                                                            <StackPanel Orientation="Horizontal">
+                                                                <Border Width="34" Height="34" CornerRadius="11" Background="{Binding AccentBackground}" VerticalAlignment="Center">
+                                                                    <Viewbox Width="18" Height="18">
+                                                                        <Path Data="{StaticResource IconPulse}" Stroke="{Binding AccentBrush}" StrokeThickness="2.1" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Fill="Transparent" />
+                                                                    </Viewbox>
+                                                                </Border>
+                                                                <StackPanel Margin="11,0,0,0" VerticalAlignment="Center">
+                                                                    <TextBlock Text="{Binding Name}" FontSize="16.5" FontWeight="SemiBold" Foreground="#F0F6FE" />
+                                                                    <TextBlock Text="{Binding ReachabilityText}" FontSize="10.8" Foreground="#8095B3" Margin="0,2,0,0" />
+                                                                </StackPanel>
+                                                            </StackPanel>
+                                                            <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                                <TextBlock Text="{Binding AverageText}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="19" FontWeight="Bold" Foreground="{Binding SummaryBrush}" HorizontalAlignment="Right" />
+                                                                <TextBlock Text="средний пинг" FontSize="9.8" Foreground="#6F85A4" HorizontalAlignment="Right" Margin="0,1,0,0" />
+                                                            </StackPanel>
+                                                        </Grid>
+                                                        <ItemsControl ItemsSource="{Binding Targets}">
+                                                            <ItemsControl.ItemTemplate>
+                                                                <DataTemplate>
+                                                                    <Border Background="#0B1729" BorderBrush="#182A43" BorderThickness="1" CornerRadius="11" Padding="11,4" Margin="0,0,0,4" ToolTip="{Binding ToolTipText}">
+                                                                        <Grid>
+                                                                            <Grid.ColumnDefinitions>
+                                                                                <ColumnDefinition Width="Auto" />
+                                                                                <ColumnDefinition Width="*" />
+                                                                                <ColumnDefinition Width="Auto" />
+                                                                                <ColumnDefinition Width="92" />
+                                                                            </Grid.ColumnDefinitions>
+                                                                            <Ellipse Grid.Column="0" Width="7" Height="7" Fill="{Binding StatusBrush}" VerticalAlignment="Center" Margin="1,0,10,0" />
+                                                                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                                                                <TextBlock Text="{Binding DisplayName}" FontSize="12.4" FontWeight="SemiBold" Foreground="#E4EEFB" TextTrimming="CharacterEllipsis" />
+                                                                                <TextBlock Text="{Binding Subtitle}" FontSize="10.2" Foreground="#7086A5" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" />
+                                                                            </StackPanel>
+                                                                            <Border Grid.Column="2" Background="{Binding StatusBackground}" CornerRadius="8" Padding="9,4" Margin="8,0,8,0" VerticalAlignment="Center" HorizontalAlignment="Right" MinWidth="76">
+                                                                                <TextBlock Text="{Binding StatusText}" FontSize="12" FontWeight="SemiBold" Foreground="{Binding StatusBrush}" HorizontalAlignment="Center" />
+                                                                            </Border>
+                                                                            <TextBlock Grid.Column="3" Text="{Binding QualityLabel}" FontSize="10.4" Foreground="#8195B2" VerticalAlignment="Center" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+                                                                        </Grid>
+                                                                    </Border>
+                                                                </DataTemplate>
+                                                            </ItemsControl.ItemTemplate>
+                                                        </ItemsControl>
+                                                    </StackPanel>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <Border Background="#0E2533" BorderBrush="#1D4659" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="0,1,0,12">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Viewbox Width="17" Height="17" VerticalAlignment="Center">
+                                                <Path Data="{StaticResource IconInfo}" Fill="#7DDCFF" />
+                                            </Viewbox>
+                                            <TextBlock Foreground="#A9D4E8" FontSize="11.6" TextWrapping="Wrap" Margin="10,0,0,0" VerticalAlignment="Center" MaxWidth="920" Text="ICMP-эхо показывает только сетевую задержку и доступность ответа. Провайдер или брандмауэр может блокировать ICMP — тогда ресурс всё равно способен открываться по HTTP. Для проверки сайтов используйте вкладку «Проверка»." />
+                                        </StackPanel>
+                                    </Border>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+
+                        <!-- ================= ОБНОВЛЕНИЯ ================= -->
+                        <Grid x:Name="UpdatesPage" Margin="30,8,30,22" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,14">
+                                <StackPanel>
+                                    <TextBlock Text="Обновления" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="29" FontWeight="Bold" Foreground="#F4F8FF" />
+                                    <TextBlock Text="Сверяем вашу сборку с официальным репозиторием Flowseal/zapret-discord-youtube" FontSize="13.5" Foreground="{StaticResource TextSecondary}" Margin="0,5,0,0" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock Text="Последняя проверка: " Foreground="#7C92B0" FontSize="11.5" VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding UpdateLastCheckText}" Foreground="#B7C9E3" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Grid>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,-8,0" Padding="0,0,8,0">
+                                <StackPanel>
+                                    <Border Background="{Binding UpdateStatusBackground}" BorderBrush="#2C466D" BorderThickness="1" CornerRadius="20" Padding="20,17" Margin="0,0,0,13">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Grid.Column="0" Width="48" Height="48" CornerRadius="15" Background="#0B1729" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding UpdateStatusGlyph}" FontSize="25" FontWeight="Bold" Foreground="{Binding UpdateStatusBrush}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1" Margin="15,0,14,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding UpdateHeadline}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="23" FontWeight="Bold" Foreground="{Binding UpdateStatusBrush}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock Text="{Binding UpdateSubtitle}" Foreground="#D3DFF1" FontSize="12.3" TextWrapping="Wrap" LineHeight="18.5" Margin="0,4,0,0" />
+                                                <TextBlock Text="{Binding UpdateSourceText}" Foreground="#8FA6C5" FontSize="10.7" Margin="0,5,0,0" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Style="{StaticResource SecondaryButtonStyle}" Height="38" Padding="16,0" FontSize="12" VerticalAlignment="Center" Click="CheckUpdates_Click" IsEnabled="{Binding CanCheckUpdates}" Content="{Binding UpdateCheckButtonText}" />
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Background="#101B2E" BorderBrush="#2D587B" BorderThickness="1" CornerRadius="19" Padding="20,15" Margin="0,0,0,13" Visibility="{Binding IsInstallingUpdate, Converter={StaticResource BoolToVis}}">
+                                        <StackPanel>
+                                            <Grid>
+                                                <TextBlock Text="{Binding UpdateBannerTitle}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="17" FontWeight="SemiBold" Foreground="#DCEBFF" />
+                                                <TextBlock Text="{Binding UpdateInstallPercentText}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="20" FontWeight="Bold" Foreground="#7DDCFF" HorizontalAlignment="Right" />
+                                            </Grid>
+                                            <ProgressBar Style="{StaticResource SlimProgressStyle}" Height="10" Margin="0,10,0,0" Minimum="0" Maximum="100" Value="{Binding UpdateInstallPercent, Mode=OneWay}" Foreground="{StaticResource ProgressGradient}" />
+                                            <TextBlock Text="{Binding UpdateInstallStageText}" Foreground="#B8CCE6" FontSize="12" Margin="0,9,0,0" TextWrapping="Wrap" />
+                                            <TextBlock Text="Архив загружается с официального github.com и проверяется по SHA-256 из GitHub API. Не выключайте питание; окно можно свернуть в трей — установка продолжится." Foreground="#7F97B6" FontSize="10.8" TextWrapping="Wrap" Margin="0,5,0,0" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Grid Margin="0,0,0,13">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="52" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Column="0" Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="19" Padding="20,15">
+                                            <StackPanel>
+                                                <TextBlock Text="УСТАНОВЛЕНО У ВАС" Style="{StaticResource CaptionText}" />
+                                                <TextBlock Text="{Binding InstalledZapretVersion}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="34" FontWeight="Bold" Foreground="#F3F8FF" Margin="0,4,0,0" />
+                                                <TextBlock Text="zapret-discord-youtube  ·  версия из service.bat" Foreground="#8DA3C1" FontSize="11.2" Margin="0,3,0,0" />
+                                            </StackPanel>
+                                        </Border>
+                                        <Viewbox Grid.Column="1" Width="20" Height="20" VerticalAlignment="Center" HorizontalAlignment="Center">
+                                            <Path Data="{StaticResource IconArrowRight}" Fill="#667E9F" />
+                                        </Viewbox>
+                                        <Border Grid.Column="2" Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="19" Padding="20,15">
+                                            <StackPanel>
+                                                <TextBlock Text="ПОСЛЕДНИЙ РЕЛИЗ НА GITHUB" Style="{StaticResource CaptionText}" />
+                                                <TextBlock Text="{Binding LatestZapretVersion}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="34" FontWeight="Bold" Foreground="{Binding UpdateStatusBrush}" Margin="0,4,0,0" />
+                                                <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                                                    <TextBlock Text="{Binding UpdateReleaseDateText}" Foreground="#8DA3C1" FontSize="11.2" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <Border Background="#0E2533" BorderBrush="#1D4659" BorderThickness="1" CornerRadius="14" Padding="14,10" Margin="0,0,0,13">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Viewbox Width="17" Height="17" VerticalAlignment="Center">
+                                                <Path Data="{StaticResource IconShield}" Fill="#7DDCFF" />
+                                            </Viewbox>
+                                            <TextBlock Text="{Binding UpdateInstallHint}" Foreground="#B0D7E8" FontSize="11.8" TextWrapping="Wrap" Margin="10,0,0,0" VerticalAlignment="Center" MaxWidth="900" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Border Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="19" Padding="19,15" Margin="0,0,0,13" Visibility="{Binding HasUpdateResult, Converter={StaticResource BoolToVis}}">
+                                        <StackPanel>
+                                            <Grid>
+                                                <TextBlock Text="{Binding UpdateReleaseTitle}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="18" FontWeight="SemiBold" Foreground="#EEF5FE" TextTrimming="CharacterEllipsis" Margin="0,0,180,0" />
+                                                <TextBlock Text="{Binding UpdateCheckedAtText}" FontSize="11" Foreground="#7E94B2" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                                            </Grid>
+                                            <TextBlock Text="ЧТО НОВОГО В РЕЛИЗЕ" Style="{StaticResource CaptionText}" Margin="0,12,0,0" />
+                                            <ScrollViewer MaxHeight="190" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,7,-6,0" Padding="0,0,6,0">
+                                                <TextBlock Text="{Binding UpdateReleaseNotes}" Foreground="#B2C5DF" FontSize="12" TextWrapping="Wrap" LineHeight="18.5" />
+                                            </ScrollViewer>
+                                            <TextBlock Text="{Binding UpdateAssetsText}" Foreground="#829AB9" FontSize="10.7" TextWrapping="Wrap" Margin="0,12,0,0" Visibility="{Binding HasUpdateAssets, Converter={StaticResource BoolToVis}}" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <Grid Margin="0,0,0,8">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Button Style="{StaticResource PrimaryButtonStyle}" Height="42" Padding="18,0" Click="InstallUpdate_Click" IsEnabled="{Binding CanInstallUpdate}" ToolTip="Скачать официальный ZIP с GitHub, проверить SHA-256 и установить">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="{Binding UpdateInstallButtonText}" VerticalAlignment="Center" />
+                                                    <Viewbox Width="13" Height="13" Margin="9,0,0,0" VerticalAlignment="Center">
+                                                        <Path Data="{StaticResource IconUpdates}" Fill="#061C14" />
+                                                    </Viewbox>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Style="{StaticResource SecondaryButtonStyle}" Height="42" Padding="17,0" Margin="10,0,0,0" Click="CheckUpdates_Click" IsEnabled="{Binding CanCheckUpdates}" Content="Проверить обновления" />
+                                            <Button Style="{StaticResource SecondaryButtonStyle}" Height="42" Padding="15,0" Margin="10,0,0,0" Click="OpenUpdateRelease_Click">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="Релиз на GitHub" VerticalAlignment="Center" />
+                                                    <Viewbox Width="12" Height="12" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                        <Path Data="{StaticResource IconExternal}" Fill="#C4D5ED" />
+                                                    </Viewbox>
+                                                </StackPanel>
+                                            </Button>
+                                            <Button Style="{StaticResource SecondaryButtonStyle}" Height="42" Padding="15,0" Margin="10,0,0,0" Click="RemoveServices_Click" Content="Удалить службы" ToolTip="Остановить и удалить службы zapret, WinDivert/WinDivert14 и процессы winws — как Remove Services в оригинальном service.bat" />
+                                        </StackPanel>
+                                        <TextBlock Text="{Binding UpdateAutoText}" Foreground="#748BA9" FontSize="10.4" TextWrapping="Wrap" HorizontalAlignment="Right" VerticalAlignment="Center" MaxWidth="310" Margin="18,0,0,0" TextAlignment="Right" />
+                                    </Grid>
+                                    <TextBlock Foreground="#5F7694" FontSize="10.5" TextWrapping="Wrap" Margin="0,0,0,6" Text="Проверка и установка идут только по защищённому HTTPS к github.com и githubusercontent.com. Приложение не отправляет ваш IP, списки или отчёты; архив скачивается только после нажатия кнопки установки." />
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+
+                        <!-- ================= ЖУРНАЛ ================= -->
+                        <Grid x:Name="LogPage" Margin="30,8,30,22" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <Grid Grid.Row="0" Margin="0,0,0,15">
+                                <StackPanel>
+                                    <TextBlock Text="Журнал" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="29" FontWeight="Bold" Foreground="#F4F8FF" />
+                                    <TextBlock Text="События приложения и вывод winws.exe. Полный файл хранится в профиле пользователя." FontSize="13.5" Foreground="{StaticResource TextSecondary}" Margin="0,5,0,0" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <Button Style="{StaticResource SecondaryButtonStyle}" Height="36" Padding="14,0" FontSize="12" Margin="0,0,8,0" Click="CopyLog_Click">
+                                        <StackPanel Orientation="Horizontal">
+                                            <Viewbox Width="14" Height="14" VerticalAlignment="Center">
+                                                <Path Data="{StaticResource IconCopy}" Fill="#BFD1EA" />
+                                            </Viewbox>
+                                            <TextBlock Text="Копировать" Margin="7,0,0,0" VerticalAlignment="Center" />
+                                        </StackPanel>
+                                    </Button>
+                                    <Button Style="{StaticResource SecondaryButtonStyle}" Height="36" Padding="14,0" FontSize="12" Click="OpenLog_Click" Content="Открыть файл журнала" />
+                                </StackPanel>
+                            </Grid>
+                            <Border Grid.Row="1" Background="#0B1526" BorderBrush="#20334E" BorderThickness="1" CornerRadius="20" Padding="17,14">
+                                <Grid>
+                                    <TextBox x:Name="LogTextBox" Text="{Binding LogText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" TextWrapping="Wrap" BorderThickness="0" Background="Transparent" Foreground="#BED1EB" FontFamily="Cascadia Mono, Consolas" FontSize="12.3" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsUndoEnabled="False" SelectionBrush="#2D7B69" Padding="0,0,6,0" />
+                                    <TextBlock x:Name="LogEmptyText" Text="Журнал пока пуст. Подключитесь или запустите проверку." Foreground="#7186A4" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Visibility" Value="Collapsed" />
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Text, ElementName=LogTextBox}" Value="">
+                                                        <Setter Property="Visibility" Value="Visible" />
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <!-- ================= О ПРОГРАММЕ ================= -->
+                        <Grid x:Name="AboutPage" Margin="30,8,30,22" Visibility="Collapsed">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                            </Grid.RowDefinitions>
+                            <StackPanel Grid.Row="0" Margin="0,0,0,15">
+                                <TextBlock Text="О программе" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="29" FontWeight="Bold" Foreground="#F4F8FF" />
+                                <TextBlock Text="Как Zapret Control работает с вашей сборкой zapret" FontSize="13.5" Foreground="{StaticResource TextSecondary}" Margin="0,5,0,0" />
+                            </StackPanel>
+                            <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,-8,0" Padding="0,0,8,0">
+                                <StackPanel>
+                                    <Border Background="{StaticResource HeroGradient}" BorderBrush="#263D5D" BorderThickness="1" CornerRadius="22" Padding="22,19" Margin="0,0,0,14">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <Image Grid.Column="0" Source="pack://application:,,,/Assets/app-256.png" Width="62" Height="62" VerticalAlignment="Center" />
+                                            <StackPanel Grid.Column="1" Margin="17,0,15,0" VerticalAlignment="Center">
+                                                <TextBlock Text="{Binding ProjectVersion}" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="24" FontWeight="Bold" Foreground="#F4F9FF" />
+                                                <TextBlock Text="Русскоязычный GUI для вашей сборки zapret-discord-youtube. Читает BAT-файлы и отчёты, запускает bin\winws.exe напрямую — без окна консоли и без изменения файлов сборки." Foreground="#A2B6D2" FontSize="12.5" TextWrapping="Wrap" LineHeight="19" Margin="0,5,0,0" />
+                                            </StackPanel>
+                                            <Button Grid.Column="2" Style="{StaticResource SecondaryButtonStyle}" Height="38" Padding="15,0" FontSize="12" VerticalAlignment="Center" Click="OpenProject_Click">
+                                                <StackPanel Orientation="Horizontal">
+                                                    <TextBlock Text="GitHub проекта" VerticalAlignment="Center" />
+                                                    <Viewbox Width="13" Height="13" Margin="8,0,0,0" VerticalAlignment="Center">
+                                                        <Path Data="{StaticResource IconExternal}" Fill="#C4D5ED" />
+                                                    </Viewbox>
+                                                </StackPanel>
+                                            </Button>
+                                        </Grid>
+                                    </Border>
+
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+
+                                        <Border Grid.Row="0" Grid.Column="0" Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="19" Padding="19,16" Margin="0,0,7,12">
+                                            <StackPanel>
+                                                <TextBlock Text="РАСПОЛОЖЕНИЕ СБОРКИ" Style="{StaticResource CaptionText}" Foreground="#7B90AF" />
+                                                <TextBlock Text="Папка zapret" FontSize="17" FontWeight="SemiBold" Foreground="#EEF5FE" Margin="0,5,0,0" />
+                                                <Border Background="#0A1628" BorderBrush="#1C2E48" BorderThickness="1" CornerRadius="10" Padding="11,9" Margin="0,11,0,0">
+                                                    <TextBlock Text="{Binding RootPath}" FontFamily="Cascadia Mono, Consolas" FontSize="11.2" Foreground="#9FB8D9" TextWrapping="Wrap" />
+                                                </Border>
+                                                <TextBlock Text="{Binding RulesDetails}" Foreground="#8FA4C1" FontSize="11.8" TextWrapping="Wrap" LineHeight="17.5" Margin="0,11,0,0" />
+                                                <Button Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Left" Height="32" Padding="0,0,0,0" Margin="0,9,0,0" Click="OpenRoot_Click">
+                                                    <StackPanel Orientation="Horizontal">
+                                                        <Viewbox Width="14" Height="14" VerticalAlignment="Center"><Path Data="{StaticResource IconFolder}" Fill="#9DB7D7" /></Viewbox>
+                                                        <TextBlock Text="Открыть папку программы" FontSize="11.8" Margin="7,0,0,0" />
+                                                    </StackPanel>
+                                                </Button>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Row="0" Grid.Column="1" Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="19" Padding="19,16" Margin="7,0,0,12">
+                                            <StackPanel>
+                                                <TextBlock Text="ПРАВА И СЛУЖБА" Style="{StaticResource CaptionText}" Foreground="#7B90AF" />
+                                                <TextBlock Text="Состояние системы" FontSize="17" FontWeight="SemiBold" Foreground="#EEF5FE" Margin="0,5,0,10" />
+                                                <Grid Margin="0,0,0,8">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="122" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                    <TextBlock Text="Права" Foreground="#8196B5" FontSize="11.8" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding AdminStatusText}" Foreground="#DCE8F7" FontSize="11.8" TextWrapping="Wrap" />
+                                                </Grid>
+                                                <Grid Margin="0,0,0,8">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="122" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                    <TextBlock Text="Служба zapret" Foreground="#8196B5" FontSize="11.8" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding ServiceSummaryText}" Foreground="#DCE8F7" FontSize="11.8" TextWrapping="Wrap" />
+                                                </Grid>
+                                                <Grid Margin="0,0,0,10">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="122" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                    <TextBlock Text="Игровой фильтр" Foreground="#8196B5" FontSize="11.8" />
+                                                    <TextBlock Grid.Column="1" Text="{Binding GameFilterSummary}" Foreground="#DCE8F7" FontSize="11.8" TextWrapping="Wrap" />
+                                                </Grid>
+                                                <TextBlock Text="{Binding ServiceDescription}" Foreground="#8297B5" FontSize="11.4" TextWrapping="Wrap" LineHeight="17" />
+                                                <Button Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left" Height="32" Padding="13,0" Margin="0,10,0,0" FontSize="11.5" Click="RemoveServices_Click" Content="Удалить службы zapret / WinDivert" ToolTip="Как Remove Services в оригинальном service.bat: остановить и удалить zapret, WinDivert, WinDivert14 и завершить winws/winws2" />
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Row="1" Grid.Column="0" Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="19" Padding="19,16" Margin="0,0,7,0">
+                                            <StackPanel>
+                                                <TextBlock Text="КАК ЭТО РАБОТАЕТ" Style="{StaticResource CaptionText}" Foreground="#7B90AF" />
+                                                <TextBlock Text="Три шага до подключения" FontSize="17" FontWeight="SemiBold" Foreground="#EEF5FE" Margin="0,5,0,11" />
+                                                <Grid Margin="0,0,0,10">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="32" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                    <Border Width="24" Height="24" CornerRadius="8" Background="#173D32" HorizontalAlignment="Left" VerticalAlignment="Top"><TextBlock Text="1" FontSize="11.5" FontWeight="Bold" Foreground="#68F0B4" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                                    <TextBlock Grid.Column="1" Text="Выберите способ в списке. Они отсортированы по свежести и результату проверки, рекомендуемый отмечен звёздочкой." Foreground="#A5B8D3" FontSize="11.9" TextWrapping="Wrap" LineHeight="17.5" />
+                                                </Grid>
+                                                <Grid Margin="0,0,0,10">
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="32" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                    <Border Width="24" Height="24" CornerRadius="8" Background="#173D32" HorizontalAlignment="Left" VerticalAlignment="Top"><TextBlock Text="2" FontSize="11.5" FontWeight="Bold" Foreground="#68F0B4" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                                    <TextBlock Grid.Column="1" Text="Нажмите «Подключить». Приложение запустит winws.exe со всеми правилами выбранного BAT-файла. Служба zapret из этой папки на время сеанса останавливается и не удаляется." Foreground="#A5B8D3" FontSize="11.9" TextWrapping="Wrap" LineHeight="17.5" />
+                                                </Grid>
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions><ColumnDefinition Width="32" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                                                    <Border Width="24" Height="24" CornerRadius="8" Background="#173D32" HorizontalAlignment="Left" VerticalAlignment="Top"><TextBlock Text="3" FontSize="11.5" FontWeight="Bold" Foreground="#68F0B4" HorizontalAlignment="Center" VerticalAlignment="Center" /></Border>
+                                                    <TextBlock Grid.Column="1" Text="Если Discord или YouTube не открываются, откройте «Проверка», запустите тест и выберите способ с зелёным статусом." Foreground="#A5B8D3" FontSize="11.9" TextWrapping="Wrap" LineHeight="17.5" />
+                                                </Grid>
+                                            </StackPanel>
+                                        </Border>
+
+                                        <Border Grid.Row="1" Grid.Column="1" Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="19" Padding="19,16" Margin="7,0,0,0">
+                                            <StackPanel>
+                                                <TextBlock Text="ПРОВЕРКА И ОТЧЁТЫ" Style="{StaticResource CaptionText}" Foreground="#7B90AF" />
+                                                <TextBlock Text="Прозрачные результаты" FontSize="17" FontWeight="SemiBold" Foreground="#EEF5FE" Margin="0,5,0,9" />
+                                                <TextBlock Text="{Binding TargetFileSummary}" FontSize="13" FontWeight="SemiBold" Foreground="#7DDCFF" />
+                                                <TextBlock Text="{Binding TargetFileDescription}" Foreground="#94A9C6" FontSize="11.7" TextWrapping="Wrap" LineHeight="17.3" Margin="0,5,0,9" />
+                                                <TextBlock Text="{Binding ReportsButtonSummary}" FontSize="12.3" FontWeight="Medium" Foreground="#DBE8F8" />
+                                                <TextBlock Text="Статусы: «Работает» — 100% проверок, «Почти работает» — от 90%, «С перебоями» — от 75%. Ping используется как дополнительный показатель." Foreground="#8297B5" FontSize="11.4" TextWrapping="Wrap" LineHeight="16.8" Margin="0,8,0,0" />
+                                                <Button Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Left" Height="32" Padding="0,0,0,0" Margin="0,8,0,0" Click="OpenResults_Click">
+                                                    <TextBlock Text="Открыть папку с отчётами  →" FontSize="11.8" />
+                                                </Button>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+
+                                    <TextBlock HorizontalAlignment="Center" TextAlignment="Center" Foreground="#5E728F" FontSize="10.8" Margin="0,15,0,5" TextWrapping="Wrap" Text="Zapret Control — неофициальная графическая оболочка. Проект zapret-discord-youtube принадлежит Flowseal и распространяется по лицензии MIT." />
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Grid>
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <!-- Всплывающее уведомление -->
+            <Border Grid.Column="0" Grid.ColumnSpan="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,26,22" MaxWidth="410" MinWidth="290" Background="#15253D" BorderBrush="#33517A" BorderThickness="1" CornerRadius="15" Padding="14,12" Visibility="{Binding ToastVisible, Converter={StaticResource BoolToVis}}" Panel.ZIndex="100">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="28" ShadowDepth="8" Opacity="0.38" Color="#000000" />
+                </Border.Effect>
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Width="30" Height="30" CornerRadius="15" Background="{Binding ToastAccent}" VerticalAlignment="Top">
+                        <TextBlock Text="{Binding ToastGlyph}" FontSize="16" FontWeight="Bold" Foreground="#081A17" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <StackPanel Grid.Column="1" Margin="11,0,0,0">
+                        <TextBlock Text="{Binding ToastTitle}" FontSize="12.5" FontWeight="Bold" Foreground="{Binding ToastAccent}" />
+                        <TextBlock Text="{Binding ToastText}" FontSize="12" Foreground="#DCE8F8" TextWrapping="Wrap" LineHeight="17" Margin="0,3,0,0" />
+                    </StackPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</Window>
