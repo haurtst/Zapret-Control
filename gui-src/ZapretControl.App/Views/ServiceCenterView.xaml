@@ -1,0 +1,274 @@
+<UserControl x:Class="ZapretControl.App.Views.ServiceCenterView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="clr-namespace:ZapretControl.App.ViewModels"
+             xmlns:app="clr-namespace:ZapretControl.App"
+             FontFamily="Segoe UI Variable Text, Segoe UI">
+    <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVis" />
+        <Style x:Key="RangeBoxStyle" TargetType="TextBox">
+            <Setter Property="Background" Value="#0B1628" />
+            <Setter Property="Foreground" Value="#F1F6FF" />
+            <Setter Property="BorderBrush" Value="#2B4162" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CaretBrush" Value="#68F0B4" />
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Height" Value="34" />
+            <Setter Property="Padding" Value="9,0" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="FakeListStyle" TargetType="ListBox">
+            <Setter Property="Background" Value="#0B1628" />
+            <Setter Property="Foreground" Value="#DCE8F7" />
+            <Setter Property="BorderBrush" Value="#223450" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="FontFamily" Value="Cascadia Mono, Consolas" />
+            <Setter Property="FontSize" Value="11.5" />
+            <Setter Property="Padding" Value="4" />
+        </Style>
+        <Style x:Key="CardTitle" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe UI Variable Display, Segoe UI" />
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="#F2F6FD" />
+        </Style>
+        <Style x:Key="BodyText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#91A7C6" />
+            <Setter Property="FontSize" Value="11.7" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="LineHeight" Value="17.5" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="30,8,30,22">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid Margin="0,0,0,12">
+            <StackPanel>
+                <TextBlock Text="Сервис и настройки" FontFamily="Segoe UI Variable Display, Segoe UI" FontSize="28" FontWeight="Bold" Foreground="#F5F9FF" />
+                <TextBlock Text="Всё из меню service.bat — понятными переключателями и кнопками, без консоли." Foreground="#8FA5C4" FontSize="12.3" Margin="0,3,0,0" />
+            </StackPanel>
+            <Button Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Right" VerticalAlignment="Center" Height="38" Padding="16,0" Click="CheckStatus_Click" IsEnabled="{Binding CanManageServices}" Content="{Binding ServiceCheckButtonText}" ToolTip="Проверить службу zapret, процесс winws и драйвер WinDivert" />
+        </Grid>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Margin="0,0,-8,0" Padding="0,0,8,8">
+            <StackPanel>
+                <!-- Службы -->
+                <Border Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="19" Padding="19,15" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,18,0">
+                            <TextBlock Text="СЛУЖБА WINDOWS" Style="{StaticResource CaptionText}" />
+                            <TextBlock Text="{Binding ServiceSummaryText}" Style="{StaticResource CardTitle}" Margin="0,3,0,0" />
+                            <TextBlock Text="{Binding ServiceDescription}" Style="{StaticResource BodyText}" Margin="0,4,0,0" />
+                            <TextBlock Text="{Binding ServiceCheckText}" Foreground="#B8CDE8" FontSize="11.6" TextWrapping="Wrap" Margin="0,7,0,0" />
+                            <TextBlock Style="{StaticResource BodyText}" Margin="0,7,0,0" Text="Установить службу можно для выбранного в «Подключении» способа. Она будет автоматически запускаться вместе с Windows. Для возврата к ручному подключению используйте «Удалить службы»." />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" MinWidth="185">
+                            <Button Style="{StaticResource PrimaryButtonStyle}" Height="38" Padding="15,0" Margin="0,0,0,8" Click="InstallService_Click" IsEnabled="{Binding CanManageServices}" Content="{Binding ServiceInstallButtonText}" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Height="38" Padding="15,0" Click="RemoveServices_Click" IsEnabled="{Binding CanManageServices}" Content="Удалить службы" ToolTip="Остановить и удалить zapret, WinDivert, WinDivert14 и процессы winws/winws2" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Настройки -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="19" Padding="19,15">
+                        <StackPanel>
+                            <TextBlock Text="ИГРОВОЙ ФИЛЬТР · GAME FILTER" Style="{StaticResource CaptionText}" />
+                            <TextBlock Text="{Binding GameFilterSummary}" Foreground="#EAF3FF" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,5,0,0" />
+                            <TextBlock Text="{Binding GameFilterDescription}" Style="{StaticResource BodyText}" Margin="0,4,0,9" />
+                            <WrapPanel>
+                                <RadioButton GroupName="GameFilterMode" Style="{StaticResource FilterRadioStyle}" Content="Выключен" Tag="disabled" IsChecked="{Binding IsGameFilterDisabled, Mode=OneWay}" Click="GameFilterMode_Click" />
+                                <RadioButton GroupName="GameFilterMode" Style="{StaticResource FilterRadioStyle}" Content="TCP и UDP" Tag="all" IsChecked="{Binding IsGameFilterAll, Mode=OneWay}" Click="GameFilterMode_Click" />
+                                <RadioButton GroupName="GameFilterMode" Style="{StaticResource FilterRadioStyle}" Content="Только TCP" Tag="tcp" IsChecked="{Binding IsGameFilterTcp, Mode=OneWay}" Click="GameFilterMode_Click" />
+                                <RadioButton GroupName="GameFilterMode" Style="{StaticResource FilterRadioStyle}" Content="Только UDP" Tag="udp" IsChecked="{Binding IsGameFilterUdp, Mode=OneWay}" Click="GameFilterMode_Click" />
+                            </WrapPanel>
+                            <Grid Margin="0,11,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="10" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="Порты TCP" Foreground="#92A8C7" FontSize="10.8" Margin="0,0,0,4" />
+                                    <TextBox Style="{StaticResource RangeBoxStyle}" Text="{Binding GameFilterTcpInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="Например: 1024-1934,1936-65535" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2">
+                                    <TextBlock Text="Порты UDP" Foreground="#92A8C7" FontSize="10.8" Margin="0,0,0,4" />
+                                    <TextBox Style="{StaticResource RangeBoxStyle}" Text="{Binding GameFilterUdpInput, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" ToolTip="Например: 1024-1934,1936-65535" />
+                                </StackPanel>
+                            </Grid>
+                            <Button Style="{StaticResource SecondaryButtonStyle}" HorizontalAlignment="Left" Height="34" Padding="14,0" Margin="0,10,0,0" Click="SaveGameRanges_Click" Content="Сохранить порты" ToolTip="Применить введённые диапазоны к текущему режиму" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Grid.Column="2" Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="19" Padding="19,15">
+                        <StackPanel>
+                            <TextBlock Text="YOUTUBE WS · GOOGLEVIDEO" Style="{StaticResource CaptionText}" />
+                            <TextBlock Text="{Binding YoutubeWsSummary}" Foreground="#EAF3FF" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,5,0,0" />
+                            <TextBlock Text="{Binding YoutubeWsDescription}" Style="{StaticResource BodyText}" Margin="0,4,0,10" />
+                            <RadioButton GroupName="YoutubeWsMode" Style="{StaticResource FilterRadioStyle}" Content="Выключен" Tag="disabled" IsChecked="{Binding IsYoutubeWsDisabled, Mode=OneWay}" Click="YoutubeWsMode_Click" Margin="0,0,0,6" />
+                            <RadioButton GroupName="YoutubeWsMode" Style="{StaticResource FilterRadioStyle}" Content="ws-disorder · рекомендуется" Tag="ws-disorder" IsChecked="{Binding IsYoutubeWsDisorder, Mode=OneWay}" Click="YoutubeWsMode_Click" Margin="0,0,0,6" />
+                            <RadioButton GroupName="YoutubeWsMode" Style="{StaticResource FilterRadioStyle}" Content="ws-disorder2" Tag="ws-disorder2" IsChecked="{Binding IsYoutubeWsDisorder2, Mode=OneWay}" Click="YoutubeWsMode_Click" Margin="0,0,0,6" />
+                            <RadioButton GroupName="YoutubeWsMode" Style="{StaticResource FilterRadioStyle}" Content="ws-fake" Tag="ws-fake" IsChecked="{Binding IsYoutubeWsFake, Mode=OneWay}" Click="YoutubeWsMode_Click" />
+                            <TextBlock Style="{StaticResource BodyText}" Margin="0,10,0,0" Text="Выбор сохраняется в utils\youtube_ws.enabled. Режим Googlevideo WS добавляется к способам zapret 2.0.0." />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- IPSet + автопроверка -->
+                <Grid Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="12" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="19" Padding="19,15">
+                        <StackPanel>
+                            <TextBlock Text="IPSet Filter · список IP-подсетей" Style="{StaticResource CaptionText}" />
+                            <TextBlock Text="{Binding IpsetSummary}" Foreground="#EAF3FF" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,5,0,0" />
+                            <TextBlock Text="{Binding IpsetDescription}" Style="{StaticResource BodyText}" Margin="0,4,0,9" />
+                            <WrapPanel>
+                                <RadioButton GroupName="IpsetMode" Style="{StaticResource FilterRadioStyle}" Content="loaded · полный" Tag="loaded" IsChecked="{Binding IsIpsetLoaded, Mode=OneWay}" Click="IpsetMode_Click" />
+                                <RadioButton GroupName="IpsetMode" Style="{StaticResource FilterRadioStyle}" Content="none · заглушка" Tag="none" IsChecked="{Binding IsIpsetNone, Mode=OneWay}" Click="IpsetMode_Click" />
+                                <RadioButton GroupName="IpsetMode" Style="{StaticResource FilterRadioStyle}" Content="any · пустой" Tag="any" IsChecked="{Binding IsIpsetAny, Mode=OneWay}" Click="IpsetMode_Click" />
+                            </WrapPanel>
+                            <Button Style="{StaticResource PrimaryButtonStyle}" HorizontalAlignment="Left" Height="36" Padding="15,0" Margin="0,11,0,0" Click="UpdateIpset_Click" IsEnabled="{Binding CanManageServices}" Content="Обновить IPSet из GitHub" ToolTip="Скачать официальный .service/ipset-service.txt и заменить lists\ipset-all.txt" />
+                        </StackPanel>
+                    </Border>
+                    <Border Grid.Column="2" Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="19" Padding="19,15">
+                        <StackPanel>
+                            <TextBlock Text="Auto-Update Check · автопроверка" Style="{StaticResource CaptionText}" />
+                            <TextBlock Text="{Binding AutoUpdateSummary}" Foreground="#EAF3FF" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,5,0,0" />
+                            <TextBlock Style="{StaticResource BodyText}" Margin="0,4,0,10" Text="Проверка идёт только по HTTPS к официальному GitHub Flowseal. Когда она включена, приложение проверяет обновления при запуске и каждые 6 часов, в том числе из трея." />
+                            <StackPanel Orientation="Horizontal">
+                                <Button Style="{StaticResource SecondaryButtonStyle}" Height="36" Padding="14,0" Click="ToggleAutoUpdate_Click" IsEnabled="{Binding CanManageServices}" Content="{Binding AutoUpdateToggleText}" />
+                                <Button Style="{StaticResource GhostButtonStyle}" Height="36" Margin="6,0,0,0" Click="CheckUpdatesNow_Click" Content="Проверить сейчас" />
+                            </StackPanel>
+                            <TextBlock Style="{StaticResource BodyText}" Margin="0,10,0,0" Text="Ручная проверка и установка обновлений zapret работают всегда на вкладке «Обновления»." />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Active fakes -->
+                <Border Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="19" Padding="19,15" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="ЗАМЕНА АКТИВНЫХ ФЕЙКОВ · REPLACE ACTIVE FAKES" Style="{StaticResource CaptionText}" />
+                        <TextBlock Style="{StaticResource BodyText}" Margin="0,4,0,8" Text="Файлы ACTIVE_DISCORD_UDP.bin и ACTIVE_GAME_UDP.bin используются для отправки поддельных UDP-пакетов. Здесь можно заменить их копией другого .bin из папки bin." />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="14" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Было выбрано" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding ActiveDiscordFakeText}" Foreground="#DCE8F7" FontSize="12" Margin="0,4,0,7" TextWrapping="Wrap" />
+                                <RadioButton GroupName="FakeTarget" Style="{StaticResource FilterRadioStyle}" Content="Discord UDP — ACTIVE_DISCORD_UDP.bin" Tag="discord" IsChecked="{Binding ReplaceDiscordFake, Mode=OneWay}" Click="FakeTarget_Click" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="Игровой фильтр" Style="{StaticResource CaptionText}" />
+                                <TextBlock Text="{Binding ActiveGameFakeText}" Foreground="#DCE8F7" FontSize="12" Margin="0,4,0,7" TextWrapping="Wrap" />
+                                <RadioButton GroupName="FakeTarget" Style="{StaticResource FilterRadioStyle}" Content="GameFilter UDP — ACTIVE_GAME_UDP.bin" Tag="game" IsChecked="{Binding ReplaceGameFake, Mode=OneWay}" Click="FakeTarget_Click" />
+                            </StackPanel>
+                        </Grid>
+                        <Grid Margin="0,11,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="Файл-заменитель" Style="{StaticResource CaptionText}" Margin="0,0,0,5" />
+                                <ListBox Style="{StaticResource FakeListStyle}" Height="120" ItemsSource="{Binding FakeFiles}" SelectedItem="{Binding SelectedReplacementFake, Mode=TwoWay}" DisplayMemberPath="FileName" ScrollViewer.VerticalScrollBarVisibility="Auto" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Width="190" Margin="14,0,0,0" VerticalAlignment="Center">
+                                <Button Style="{StaticResource PrimaryButtonStyle}" Height="38" Padding="12,0" Click="ApplyFake_Click" IsEnabled="{Binding CanApplyFakeReplacement}" Content="Заменить активный фейк" />
+                                <TextBlock Text="{Binding FakeFilesSummary}" Style="{StaticResource BodyText}" Margin="0,7,0,0" FontSize="10.5" />
+                            </StackPanel>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Hosts -->
+                <Border Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="19" Padding="19,15" Margin="0,0,0,12">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Margin="0,0,18,0">
+                            <TextBlock Text="HOSTS FILE · системный файл hosts" Style="{StaticResource CaptionText}" />
+                            <TextBlock Text="{Binding HostsCheckMessage}" Foreground="#DCE8F7" FontSize="12.3" TextWrapping="Wrap" Margin="0,5,0,0" />
+                            <TextBlock Style="{StaticResource BodyText}" Margin="0,5,0,0" Text="Как пункт 10 service.bat: при необходимости приложение скачает официальный hosts и откроет его вместе с системным для ручного переноса. Системный hosts автоматически не изменяется." />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" MinWidth="196">
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Height="36" Padding="14,0" Click="CheckHosts_Click" IsEnabled="{Binding CanManageServices}" Content="Проверить hosts" />
+                            <Button Style="{StaticResource GhostButtonStyle}" Height="31" Margin="0,5,0,0" Click="OpenDownloadedHosts_Click" IsEnabled="{Binding HostsNeedsUpdate}" Content="Открыть скачанный hosts" />
+                            <Button Style="{StaticResource GhostButtonStyle}" Height="31" Click="OpenSystemHosts_Click" IsEnabled="{Binding HostsNeedsUpdate}" Content="Открыть системный hosts" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- Diagnostics/tools -->
+                <Border Background="#101B2E" BorderBrush="#223450" BorderThickness="1" CornerRadius="19" Padding="19,15" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock Text="ДИАГНОСТИКА И ТЕСТЫ" Style="{StaticResource CaptionText}" />
+                        <TextBlock Text="{Binding DiagnosticsSummary}" Foreground="#EAF3FF" FontSize="13" TextWrapping="Wrap" Margin="0,5,0,0" />
+                        <TextBlock Style="{StaticResource BodyText}" Margin="0,3,0,9" Text="Диагностика проверяет BFE, прокси, TCP timestamps, конфликтующие программы и VPN, DNS, hosts, драйвер WinDivert. Тесты конфигурации запускают оригинальный utils\test zapret.ps1; проверка способов — вкладка «Проверка»." />
+                        <WrapPanel>
+                            <Button Style="{StaticResource PrimaryButtonStyle}" Height="36" Padding="15,0" Margin="0,0,8,0" Click="RunDiagnostics_Click" IsEnabled="{Binding CanManageServices}" Content="Запустить диагностику" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Height="36" Padding="15,0" Margin="0,0,8,0" Click="OpenTests_Click" IsEnabled="{Binding CanManageServices}" Content="Проверить способы" ToolTip="Открыть вкладку «Проверка» и запустить проверку всех способов" />
+                            <Button Style="{StaticResource SecondaryButtonStyle}" Height="36" Padding="15,0" Margin="0,0,8,0" Click="RunConfigTests_Click" IsEnabled="{Binding CanManageServices}" Content="Тесты конфигурации zapret" ToolTip="Запустить оригинальный utils\test zapret.ps1 в отдельном окне PowerShell" />
+                            <Button Style="{StaticResource GhostButtonStyle}" Height="36" Margin="0,0,8,0" Click="ClearDiscordCache_Click" IsEnabled="{Binding CanManageServices}" Content="Очистить кэш Discord" ToolTip="Закрыть Discord и удалить Cache, Code Cache, GPUCache его установок" />
+                        </WrapPanel>
+                        <ItemsControl ItemsSource="{Binding DiagnosticResults}" Margin="0,11,0,0">
+                            <ItemsControl.Template>
+                                <ControlTemplate TargetType="ItemsControl">
+                                    <ScrollViewer MaxHeight="330" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                        <ItemsPresenter />
+                                    </ScrollViewer>
+                                </ControlTemplate>
+                            </ItemsControl.Template>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="{x:Type vm:DiagnosticItemVm}">
+                                    <Border Background="#0B1628" BorderBrush="#223450" BorderThickness="1" CornerRadius="11" Padding="11,8" Margin="0,0,0,6">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="38" />
+                                                <ColumnDefinition Width="*" />
+                                            </Grid.ColumnDefinitions>
+                                            <Border Width="28" Height="24" CornerRadius="8" Background="{Binding Background}" VerticalAlignment="Top" Margin="0,1,0,0">
+                                                <TextBlock Text="{Binding Badge}" Foreground="{Binding Accent}" FontSize="10.5" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                            </Border>
+                                            <StackPanel Grid.Column="1">
+                                                <TextBlock Text="{Binding Title}" Foreground="{Binding Accent}" FontSize="12.2" FontWeight="SemiBold" />
+                                                <TextBlock Text="{Binding Detail}" Foreground="#B5C8E1" FontSize="11.3" TextWrapping="Wrap" Margin="0,2,0,0" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <Grid Margin="2,0,2,8">
+                    <TextBlock Style="{StaticResource BodyText}" VerticalAlignment="Center" Text="Все изменения сохраняются в файлы zapret сразу. Если обход уже подключён, переподключите способ или перезапустите службу." />
+                    <Button Style="{StaticResource GhostButtonStyle}" HorizontalAlignment="Right" Click="Exit_Click" Content="Выйти из Zapret Control" ToolTip="Полностью закрыть приложение и остановить запущенный им обход" />
+                </Grid>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using Microsoft.Win32;
+using ZapretControl.Core;
 
 namespace ZapretControl.App.Services;
 
@@ -67,6 +68,10 @@ public sealed class WindowsServiceManager
     private const int ErrorServiceNotActive = 1062;
     private const int ErrorServiceCannotAcceptCtrl = 1061;
     private const int ErrorServiceMarkedForDelete = 1072;
+    private const uint ServiceWin32OwnProcess = 0x10;
+    private const uint ServiceAutoStart = 2;
+    private const uint ServiceErrorNormal = 1;
+    private const uint ServiceAllAccess = 0xF01FF;
 
     public WindowsServiceInfo Query(string rootPath)
     {
@@ -261,6 +266,51 @@ public sealed class WindowsServiceManager
         await RemoveNamedAsync("WinDivert", report, timeoutMilliseconds).ConfigureAwait(false);
         await RemoveNamedAsync("WinDivert14", report, timeoutMilliseconds).ConfigureAwait(false);
         return report;
+    }
+
+    /// <summary>Создаёт автоматическую службу zapret для выбранного способа и запускает её.</summary>
+    public async Task InstallServiceAsync(Strategy strategy, int timeoutMilliseconds = 15000)
+    {
+        if (!string.IsNullOrWhiteSpace(strategy.ParseWarning))
+        {
+            throw new InvalidOperationException("Способ не разобран: " + strategy.ParseWarning);
+        }
+
+        var executableName = string.IsNullOrWhiteSpace(strategy.ExecutableName) ? "winws.exe" : strategy.ExecutableName;
+        var executable = Path.Combine(strategy.WorkingDirectory, executableName);
+        if (!File.Exists(executable))
+        {
+            throw new FileNotFoundException("Не найден исполняемый файл способа: " + executable, executable);
+        }
+
+        var scm = OpenSCManagerOrThrow();
+        var service = IntPtr.Zero;
+        try
+        {
+            var binPath = $"\"{executable}\" --chdir {strategy.Arguments}";
+            service = CreateService(scm, ServiceName, "zapret", ServiceAllAccess, ServiceWin32OwnProcess, ServiceAutoStart, ServiceErrorNormal, binPath, null, IntPtr.Zero, null, null, null);
+            if (service == IntPtr.Zero)
+            {
+                var error = Marshal.GetLastWin32Error();
+                throw new ServiceControlException("Не удалось создать службу zapret: " + new Win32Exception(error).Message, error);
+            }
+
+            try
+            {
+                Registry.LocalMachine.SetValue(@"SYSTEM\CurrentControlSet\Services\zapret\zapret-discord-youtube", Path.GetFileNameWithoutExtension(strategy.FileName), RegistryValueKind.String);
+            }
+            catch
+            {
+                // Маркер нужен только GUI для отображения выбранного способа и не влияет на саму службу.
+            }
+        }
+        finally
+        {
+            if (service != IntPtr.Zero) CloseServiceHandle(service);
+            CloseServiceHandle(scm);
+        }
+
+        await StartAndWaitAsync(timeoutMilliseconds).ConfigureAwait(false);
     }
 
     public async Task StartAndWaitAsync(int timeoutMilliseconds = 15000)
@@ -563,4 +613,20 @@ public sealed class WindowsServiceManager
 
     [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern bool StartService(IntPtr service, int argumentCount, IntPtr arguments);
+
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    private static extern IntPtr CreateService(
+        IntPtr database,
+        string name,
+        string? displayName,
+        uint desiredAccess,
+        uint serviceType,
+        uint startType,
+        uint errorControl,
+        string binaryPathName,
+        string? loadOrderGroup,
+        IntPtr tagId,
+        string? dependencies,
+        string? serviceStartName,
+        string? password);
 }

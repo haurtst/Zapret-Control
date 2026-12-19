@@ -105,10 +105,12 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         LoadInitialLog();
         _logger.LineAdded += OnLoggerLine;
         _connections.StateChanged += OnConnectionStateChanged;
+        _autoUpdateEnabled = ZapretSettingsStore.IsAutoUpdateEnabled(paths.RootPath);
         InitializeUpdatesAndPings(previewLatestVersion, previewPings);
 
         _connection = previewDisconnected ? ConnectionSnapshot.None : _connections.RefreshFromSystem(false);
         ReloadData(null);
+        RefreshManagementState();
         RaiseConnectionUi();
     }
 
@@ -120,7 +122,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public string RootPath => _paths.RootPath;
     public string ResultsPath => _paths.ResultsDirectory;
     public string LogFilePath => _logger.LogFilePath;
-    public string ProjectVersion => "Zapret Control 1.3";
+    public string ProjectVersion => "Zapret Control 1.4";
     public string GitHubUrl => ProjectUrl;
 
     public ObservableCollection<StrategyItemVm> VisibleStrategies { get; }
@@ -241,26 +243,6 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         ? "Приложение запущено с правами администратора."
         : "Сейчас доступен только просмотр. Нажмите «Перезапустить от администратора».";
     public string AdminStatusText => IsAdmin ? "Да · UAC подтверждён" : "Нет · ограниченный режим";
-    public string GameFilterSummary
-    {
-        get
-        {
-            if (!File.Exists(_paths.GameFilterFile))
-            {
-                return "Выключен";
-            }
-
-            var mode = File.ReadLines(_paths.GameFilterFile).FirstOrDefault()?.Trim().ToLowerInvariant() ?? string.Empty;
-            return mode switch
-            {
-                "all" => "Включён · TCP и UDP",
-                "tcp" => "Включён · только TCP",
-                "udp" => "Включён · только UDP",
-                _ => "Неизвестный режим"
-            };
-        }
-    }
-    public string GameFilterDescription => "Значение читается из utils\\game_filter.enabled и учитывается при разборе способов.";
     public string ServiceSummaryText
     {
         get
@@ -976,6 +958,9 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
         OnPropertyChanged(nameof(IsBusy));
         OnPropertyChanged(nameof(CanInteract));
         OnPropertyChanged(nameof(CanInstallUpdate));
+        OnPropertyChanged(nameof(CanManageServices));
+        OnPropertyChanged(nameof(CanApplyFakeReplacement));
+        OnPropertyChanged(nameof(ServiceCheckButtonText));
     }
 
     private void RaiseConnectionUi()

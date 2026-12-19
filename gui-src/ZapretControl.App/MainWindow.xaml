@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="clr-namespace:ZapretControl.App.ViewModels"
         xmlns:app="clr-namespace:ZapretControl.App"
+        xmlns:views="clr-namespace:ZapretControl.App.Views"
         Title="Zapret Control"
         Width="1400" Height="900" MinWidth="1080" MinHeight="720"
         WindowStartupLocation="CenterScreen" WindowStyle="None" ResizeMode="CanResize"
@@ -137,6 +138,14 @@
                                 <Ellipse Width="7" Height="7" Fill="#FFD166" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="{Binding UpdateBannerVisible, Converter={StaticResource BoolToVis}}" />
                             </StackPanel>
                         </RadioButton>
+                        <RadioButton x:Name="NavService" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="service" Checked="Nav_Checked">
+                            <StackPanel Orientation="Horizontal">
+                                <Viewbox Width="18" Height="18" VerticalAlignment="Center">
+                                    <Path Data="{StaticResource IconShield}" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}" />
+                                </Viewbox>
+                                <TextBlock Text="Сервис и настройки" Margin="12,0,0,0" VerticalAlignment="Center" />
+                            </StackPanel>
+                        </RadioButton>
                         <RadioButton x:Name="NavAbout" GroupName="Nav" Style="{StaticResource NavRadioStyle}" Tag="about" Checked="Nav_Checked">
                             <StackPanel Orientation="Horizontal">
                                 <Viewbox Width="18" Height="18" VerticalAlignment="Center">
@@ -159,7 +168,7 @@
                         </Border>
                         <Grid Margin="6,14,4,0">
                             <TextBlock Text="{Binding InstalledZapretVersion, StringFormat='zapret {0}'}" FontSize="10.5" Foreground="#5F7391" />
-                            <TextBlock Text="GUI 1.3" FontSize="10.5" Foreground="#5F7391" HorizontalAlignment="Right" />
+                            <TextBlock Text="GUI 1.4" FontSize="10.5" Foreground="#5F7391" HorizontalAlignment="Right" />
                         </Grid>
                     </StackPanel>
                 </Grid>
@@ -1132,6 +1141,7 @@
                                 </StackPanel>
                             </ScrollViewer>
                         </Grid>
+                        <views:ServiceCenterView x:Name="ServicePage" Visibility="Collapsed" />
                     </Grid>
                 </Grid>
             </Grid>

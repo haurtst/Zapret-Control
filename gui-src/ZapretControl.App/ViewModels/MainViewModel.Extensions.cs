@@ -34,8 +34,10 @@ public sealed partial class MainViewModel
     public ObservableCollection<PingGroupVm> PingGroups { get; } = new();
 
     public string InstalledZapretVersion { get; private set; } = "неизвестно";
-    public string AppTitleWithVersion => "Zapret Control 1.3";
-    public string UpdateAutoText => "Автопроверка: при запуске и каждые 6 часов, в том числе когда окно свёрнуто в трей.";
+    public string AppTitleWithVersion => "Zapret Control 1.4";
+    public string UpdateAutoText => _autoUpdateEnabled
+        ? "Автопроверка: при запуске и каждые 6 часов, в том числе когда окно свёрнуто в трей."
+        : "Автопроверка выключена — доступна только ручная проверка.";
 
     // ----- Обновления zapret -----
 
@@ -250,7 +252,7 @@ public sealed partial class MainViewModel
         };
         _updateAutoTimer.Tick += (_, _) =>
         {
-            if (!_isCheckingUpdates)
+            if (_autoUpdateEnabled && !_isCheckingUpdates)
             {
                 _ = CheckForUpdatesAsync(true);
             }
@@ -286,12 +288,15 @@ public sealed partial class MainViewModel
             _updateLastCheckTime = DateTime.Now;
         }
 
-        _updateAutoTimer.Start();
+        if (_autoUpdateEnabled)
+        {
+            _updateAutoTimer.Start();
+        }
     }
 
     public async Task CheckForUpdatesAsync(bool automatic = false, bool suppressNotification = false)
     {
-        if (_isCheckingUpdates || _isInstallingUpdate || _extensionsShutdown)
+        if (_isCheckingUpdates || _isInstallingUpdate || _extensionsShutdown || (automatic && !_autoUpdateEnabled))
         {
             return;
         }
@@ -521,6 +526,7 @@ public sealed partial class MainViewModel
             RaiseUpdateUi();
             RaiseConnectionUi();
             RaiseSummaryProperties();
+            RaiseManagementProperties();
         }
     }
 
@@ -595,6 +601,7 @@ public sealed partial class MainViewModel
             RaiseBusyProperties();
             RaiseConnectionUi();
             RaiseSummaryProperties();
+            RaiseManagementProperties();
         }
     }
 

@@ -17,6 +17,10 @@ internal static class Program
         Console.OutputEncoding = Encoding.UTF8;
         var root = args.Length > 0 ? Path.GetFullPath(args[0]) : FindRoot();
         Console.WriteLine("Корень zapret: " + root);
+        if (args.Contains("--self-test-settings"))
+        {
+            return RunSettingsSelfTest(root);
+        }
         var inspectIndex = Array.IndexOf(args, "--inspect-root");
         if (inspectIndex >= 0 && inspectIndex + 1 < args.Length)
         {
@@ -441,6 +445,64 @@ internal static class Program
         {
             Console.WriteLine("EXCEPTION: " + ex);
             return 2;
+        }
+    }
+
+    private static int RunSettingsSelfTest(string root)
+    {
+        Console.WriteLine("\n[Сервис-центр: настройки, IPSet, фейки]");
+        var temp = CreateTempDirectory(root, "settings-selftest-");
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(temp, "utils"));
+            Directory.CreateDirectory(Path.Combine(temp, "lists"));
+            Directory.CreateDirectory(Path.Combine(temp, "bin"));
+            Equal(GameFilterMode.Disabled, ZapretSettingsStore.LoadGameFilter(temp).Mode, "Game Filter отсутствует → выключен");
+            ZapretSettingsStore.SaveGameFilter(temp, GameFilterMode.All, "1024 - 1934, 1936-65535", "5000-5010,6000");
+            var gf = ZapretSettingsStore.LoadGameFilter(temp);
+            Equal(GameFilterMode.All, gf.Mode, "Game Filter: режим all сохранён");
+            Equal("1024-1934,1936-65535", gf.TcpRange, "Game Filter: диапазон TCP сохранён");
+            Equal("5000-5010,6000", gf.UdpRange, "Game Filter: диапазон UDP сохранён");
+            Equal("5000-5010,6000", gf.EffectiveUdpRange, "Game Filter: UDP применяется в режиме all");
+            True(!ZapretSettingsStore.TryNormalizePortRanges("0-10,abc", out _), "Некорректные порты отклонены");
+            True(!ZapretSettingsStore.TryNormalizePortRanges("65536", out _), "Порт выше 65535 отклонён");
+            ZapretSettingsStore.SaveGameFilter(temp, GameFilterMode.Tcp, "1024-2048", "1024-65535");
+            var tcp = ZapretSettingsStore.LoadGameFilter(temp);
+            Equal("12", tcp.EffectiveUdpRange, "Game Filter: в режиме TCP UDP получает заглушку 12");
+            Equal("1024-2048", tcp.EffectiveTcpRange, "Game Filter: TCP диапазон действует");
+
+            Equal("ws-disorder", ZapretSettingsStore.LoadYoutubeWsMode(temp), "YouTube WS: без файла режим по умолчанию");
+            ZapretSettingsStore.SaveYoutubeWsMode(temp, "ws-fake");
+            Equal("ws-fake", ZapretSettingsStore.LoadYoutubeWsMode(temp), "YouTube WS: ws-fake сохранён");
+            ZapretSettingsStore.SaveYoutubeWsMode(temp, "disabled");
+            Equal("disabled", ZapretSettingsStore.LoadYoutubeWsMode(temp), "YouTube WS: disabled сохранён");
+
+            True(!ZapretSettingsStore.IsAutoUpdateEnabled(temp), "Автопроверка по умолчанию выключена");
+            ZapretSettingsStore.SetAutoUpdateEnabled(temp, true);
+            True(ZapretSettingsStore.IsAutoUpdateEnabled(temp), "Автопроверка включается файлом check_updates.enabled");
+            ZapretSettingsStore.SetAutoUpdateEnabled(temp, false);
+            True(!ZapretSettingsStore.IsAutoUpdateEnabled(temp), "Автопроверка выключается удалением файла");
+
+            var ipset = Path.Combine(temp, "lists", "ipset-all.txt");
+            var backup = ipset + ".backup";
+            File.WriteAllText(ipset, string.Concat(Enumerable.Repeat("1.2.3.4/32\r\n", 10)));
+            File.Copy(ipset, backup);
+            Equal(IpsetFilterStatus.Loaded, ZapretSettingsStore.GetIpsetStatus(temp), "IPSet: полный список → loaded");
+            File.WriteAllText(ipset, "203.0.113.113/32\r\n");
+            Equal(IpsetFilterStatus.None, ZapretSettingsStore.GetIpsetStatus(temp), "IPSet: заглушка → none");
+            File.WriteAllText(ipset, string.Empty);
+            Equal(IpsetFilterStatus.Any, ZapretSettingsStore.GetIpsetStatus(temp), "IPSet: пустой файл → any");
+            Console.WriteLine("Самопроверка сервис-центра завершена.");
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine("FAIL " + ex.Message);
+            return 1;
+        }
+        finally
+        {
+            if (Directory.Exists(temp)) Directory.Delete(temp, true);
         }
     }
 

@@ -155,27 +155,23 @@ public sealed class BatStrategyParser
         };
         ReadYoutubeWsVariables(variables);
 
-        var modeFile = Path.Combine(RootPath, "utils", "game_filter.enabled");
-        var mode = File.Exists(modeFile)
-            ? File.ReadLines(modeFile).FirstOrDefault()?.Trim().ToLowerInvariant() ?? string.Empty
-            : string.Empty;
-        const string range = "1024-65535";
-        switch (mode)
+        var gameFilter = ZapretSettingsStore.LoadGameFilter(RootPath);
+        switch (gameFilter.Mode)
         {
-            case "all":
-                variables["GameFilter"] = range;
-                variables["GameFilterTCP"] = range;
-                variables["GameFilterUDP"] = range;
+            case GameFilterMode.All:
+                variables["GameFilter"] = gameFilter.EffectiveTcpRange;
+                variables["GameFilterTCP"] = gameFilter.EffectiveTcpRange;
+                variables["GameFilterUDP"] = gameFilter.EffectiveUdpRange;
                 break;
-            case "tcp":
-                variables["GameFilter"] = range;
-                variables["GameFilterTCP"] = range;
+            case GameFilterMode.Tcp:
+                variables["GameFilter"] = gameFilter.EffectiveTcpRange;
+                variables["GameFilterTCP"] = gameFilter.EffectiveTcpRange;
                 variables["GameFilterUDP"] = "12";
                 break;
-            case "udp":
-                variables["GameFilter"] = range;
+            case GameFilterMode.Udp:
+                variables["GameFilter"] = gameFilter.EffectiveUdpRange;
                 variables["GameFilterTCP"] = "12";
-                variables["GameFilterUDP"] = range;
+                variables["GameFilterUDP"] = gameFilter.EffectiveUdpRange;
                 break;
             default:
                 variables["GameFilter"] = "12";

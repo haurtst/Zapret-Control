@@ -53,6 +53,13 @@ public partial class MainWindow : Window
             options.PreviewPings);
         DataContext = _vm;
         _vm.PropertyChanged += Vm_PropertyChanged;
+        _vm.ExitRequested += () => Dispatcher.BeginInvoke(new Action(RequestExit));
+        _vm.OpenTestPageRequested += () => Dispatcher.BeginInvoke(new Action(async () =>
+        {
+            if (_vm.IsBusy || _vm.IsTesting) return;
+            SelectPage("test");
+            await RunOperationAsync(_vm.StartAllTestsAsync());
+        }));
 
         if (!_isScreenshot)
         {
@@ -96,7 +103,10 @@ public partial class MainWindow : Window
             UpdateTrayState();
             if (!_isScreenshot)
             {
-                _ = _vm.CheckForUpdatesAsync(true);
+                if (_vm.AutoUpdateEnabled)
+                {
+                    _ = _vm.CheckForUpdatesAsync(true);
+                }
             }
         };
         StateChanged += (_, _) => UpdateMaximizeGlyph();
@@ -106,7 +116,7 @@ public partial class MainWindow : Window
     {
         if (string.Equals(_options.PreviewUpdateVersion, "live", StringComparison.OrdinalIgnoreCase))
         {
-            await _vm.CheckForUpdatesAsync(true, suppressNotification: true);
+            await _vm.CheckForUpdatesAsync(false, suppressNotification: true);
         }
 
         await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.ApplicationIdle);
@@ -297,6 +307,7 @@ public partial class MainWindow : Window
             "test" => NavTest,
             "pings" => NavPings,
             "updates" => NavUpdates,
+            "service" => NavService,
             "log" => NavLog,
             "about" => NavAbout,
             _ => NavHome
@@ -318,6 +329,7 @@ public partial class MainWindow : Window
         TestPage.Visibility = tag == "test" ? Visibility.Visible : Visibility.Collapsed;
         PingsPage.Visibility = tag == "pings" ? Visibility.Visible : Visibility.Collapsed;
         UpdatesPage.Visibility = tag == "updates" ? Visibility.Visible : Visibility.Collapsed;
+        ServicePage.Visibility = tag == "service" ? Visibility.Visible : Visibility.Collapsed;
         LogPage.Visibility = tag == "log" ? Visibility.Visible : Visibility.Collapsed;
         AboutPage.Visibility = tag == "about" ? Visibility.Visible : Visibility.Collapsed;
         _currentPage = tag;
