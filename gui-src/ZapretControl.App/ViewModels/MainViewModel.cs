@@ -122,7 +122,7 @@ public sealed partial class MainViewModel : INotifyPropertyChanged
     public string RootPath => _paths.RootPath;
     public string ResultsPath => _paths.ResultsDirectory;
     public string LogFilePath => _logger.LogFilePath;
-    public string ProjectVersion => "Zapret Control 1.4";
+    public string ProjectVersion => "Zapret Control 1.5";
     public string GitHubUrl => ProjectUrl;
 
     public ObservableCollection<StrategyItemVm> VisibleStrategies { get; }

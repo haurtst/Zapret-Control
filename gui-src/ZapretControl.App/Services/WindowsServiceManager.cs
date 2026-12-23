@@ -57,6 +57,7 @@ public sealed class WindowsServiceManager
 {
     private const string ServiceName = "zapret";
     private const uint ScManagerConnect = 0x0001;
+    private const uint ScManagerCreateService = 0x0002;
     private const uint ServiceQueryStatus = 0x0004;
     private const uint ServiceStart = 0x0010;
     private const uint ServiceStop = 0x0020;
@@ -269,6 +270,20 @@ public sealed class WindowsServiceManager
     }
 
     /// <summary>Создаёт автоматическую службу zapret для выбранного способа и запускает её.</summary>
+    public void EnsureServiceCreationAccess()
+    {
+        var scm = OpenSCManager(null, null, ScManagerConnect | ScManagerCreateService);
+        if (scm == IntPtr.Zero)
+        {
+            var error = Marshal.GetLastWin32Error();
+            throw new ServiceControlException(
+                $"Недостаточно прав для создания службы zapret: {new Win32Exception(error).Message} (код {error}). Запустите Zapret Control от имени администратора. Текущее подключение не изменено.",
+                error);
+        }
+
+        CloseServiceHandle(scm);
+    }
+
     public async Task InstallServiceAsync(Strategy strategy, int timeoutMilliseconds = 15000)
     {
         if (!string.IsNullOrWhiteSpace(strategy.ParseWarning))
@@ -283,7 +298,15 @@ public sealed class WindowsServiceManager
             throw new FileNotFoundException("Не найден исполняемый файл способа: " + executable, executable);
         }
 
-        var scm = OpenSCManagerOrThrow();
+        var scm = OpenSCManager(null, null, ScManagerConnect | ScManagerCreateService);
+        if (scm == IntPtr.Zero)
+        {
+            var openError = Marshal.GetLastWin32Error();
+            throw new ServiceControlException(
+                $"Не удалось открыть менеджер служб с правом создания: {new Win32Exception(openError).Message} (код {openError}).",
+                openError);
+        }
+
         var service = IntPtr.Zero;
         try
         {
@@ -292,7 +315,7 @@ public sealed class WindowsServiceManager
             if (service == IntPtr.Zero)
             {
                 var error = Marshal.GetLastWin32Error();
-                throw new ServiceControlException("Не удалось создать службу zapret: " + new Win32Exception(error).Message, error);
+                throw new ServiceControlException($"Не удалось создать службу zapret: {new Win32Exception(error).Message} (код {error}).", error);
             }
 
             try

@@ -12,11 +12,11 @@
 
 <br/>
 
-<a href="https://github.com/haurtst/Zapret-Control/releases/download/v1.4/Zapret-Control-1.4-windows-x64.exe">
-<img src="https://img.shields.io/badge/⬇%20Скачать-Windows%20x64%20v1.4-2bbc8a?style=for-the-badge&logo=windows&logoColor=white" alt="Скачать Zapret Control 1.4 для Windows x64" />
+<a href="https://github.com/haurtst/Zapret-Control/releases/download/v1.5/Zapret-Control-1.5-windows-x64.exe">
+<img src="https://img.shields.io/badge/⬇%20Скачать-Windows%20x64%20v1.5-2bbc8a?style=for-the-badge&logo=windows&logoColor=white" alt="Скачать Zapret Control 1.5 для Windows x64" />
 </a>
 
-<sub>Версия <b>1.4</b> · Windows 10/11 x64 · один самодостаточный EXE · 63,6 МБ · <a href="https://github.com/haurtst/Zapret-Control/blob/main/gui-src/ZapretControl.App">открытый исходный код</a></sub>
+<sub>Версия <b>1.5</b> · Windows 10/11 x64 · один самодостаточный EXE · 63,6 МБ · <a href="https://github.com/haurtst/Zapret-Control/blob/main/gui-src/ZapretControl.App">открытый исходный код</a></sub>
 
 </div>
 
@@ -25,7 +25,7 @@
 
 ## 📥 Скачать и установить
 
-1. **Скачайте [Zapret-Control-1.4-windows-x64.exe](https://github.com/haurtst/Zapret-Control/releases/download/v1.4/Zapret-Control-1.4-windows-x64.exe)** — 66 705 456 байт.
+1. **Скачайте [Zapret-Control-1.5-windows-x64.exe](https://github.com/haurtst/Zapret-Control/releases/download/v1.5/Zapret-Control-1.5-windows-x64.exe)** — 66 705 634 байта.
 2. **Скачайте и распакуйте [zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube/releases/latest)**. Для лучшей совместимости используйте актуальную версию 2.0.0; поддерживается и 1.10.2.
 3. Положите скачанный EXE в папку zapret и запустите его. Подтвердите UAC, выберите способ на вкладке **«Подключение»** и нажмите **«Подключить»**.
 
@@ -55,13 +55,17 @@
 | --- | --- |
 | ![Обновления](gui-src/docs/screenshots/updates.png) | ![Проверка способов](gui-src/docs/screenshots/test.png) |
 
-Скриншоты сделаны из сборки 1.4 на реальной рабочей папке zapret 2.0.0: 24 способа, установленный драйвер, актуальный отчёт. В таблице «Пинги» ниже используются демонстрационные значения задержек.
+Скриншоты сделаны из сборки 1.5 на реальной рабочей папке zapret 2.0.0: 24 способа, установленный драйвер, актуальный отчёт. В таблице «Пинги» ниже используются демонстрационные значения задержек.
 
 | Пинги ресурсов | О программе |
 | --- | --- |
 | ![Пинги](gui-src/docs/screenshots/pings.png) | ![О программе](gui-src/docs/screenshots/about.png) |
 
-## 🆕 Что нового в 1.4
+## 🆕 Что нового в 1.5
+
+**Исправлена установка службы Windows из вкладки «Сервис и настройки».** Приложение теперь запрашивает у менеджера служб право `SC_MANAGER_CREATE_SERVICE`, необходимое для `CreateService`; раньше открывался handle только с `CONNECT`, из-за чего даже под администратором возникала ошибка «Отказано в доступе». Права проверяются **до остановки текущего подключения**: если их действительно не хватает, обход продолжает работать, а в журнал пишется понятная причина с кодом ошибки.
+
+## Возможности версии 1.4
 
 **Всё меню `service.bat` переехало в GUI.** Откройте вкладку **«Сервис и настройки»**:
 
@@ -105,7 +109,7 @@
 - **Только официальный источник обновлений.** ZIP принимается только с `github.com/Flowseal/zapret-discord-youtube/releases/download/...`; редиректы допустимы только на GitHub. Подменённая контрольная сумма или Zip Slip-путь отклоняются.
 - **Исходный код открыт.** Его можно прочитать и собрать самостоятельно: [gui-src/ZapretControl.App](gui-src/ZapretControl.App), [gui-src/ZapretControl.Core](gui-src/ZapretControl.Core), [gui-src/ZapretControl.Tests](gui-src/ZapretControl.Tests).
 - **Нет телеметрии и отправки ваших данных.** Сетевые запросы идут только по HTTPS к GitHub и официальным адресам Flowseal; IP, списки и отчёты никуда не передаются.
-- **Целостность файла.** SHA-256 версии 1.4: `bc97eb0fe67fd9ab88884937b1c2dadf22492bdd985c5e30ef0e98f6f5946135`. Он совпадает с digest ассета в GitHub Releases. Размер: 66 705 456 байт.
+- **Целостность файла.** SHA-256 версии 1.5: `93d6c1ade6cd5217854faaae4d39975e2a21e2bf94593cd5b45d6d70b5323b7c`. Он совпадает с digest ассета в GitHub Releases. Размер: 66 705 634 байта.
 - **Неподписанный EXE.** У открытого проекта нет сертификата Code Signing, поэтому Windows SmartScreen может показать предупреждение. Сравните SHA-256; не отключайте защиту Windows и антивирус ради запуска непроверенного файла.
 - **Антивирусы и античиты.** GUI не читает и не изменяет память игр, не внедряет DLL и не эмулирует ввод. Но сам zapret запускает `winws2.exe` с драйвером ядра **WinDivert**, поэтому возможны ложные срабатывания антивирусов, а игры с kernel-античитами могут блокировать такой обход или считать его нарушением правил. Перед игрой с античитом полностью закройте GUI через трей → «Выход» и нажмите «Удалить службы», чтобы выгрузить WinDivert.
 - **Неофициальный проект.** Zapret Control не связан с Flowseal или авторами zapret-discord-youtube. Оригинальный проект и его лицензия: [Flowseal/zapret-discord-youtube](https://github.com/Flowseal/zapret-discord-youtube).

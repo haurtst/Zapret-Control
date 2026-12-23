@@ -48,7 +48,7 @@ public sealed class ZapretManagementService
         _http = http ?? new HttpClient { Timeout = TimeSpan.FromSeconds(30) };
         if (!_http.DefaultRequestHeaders.UserAgent.Any())
         {
-            _http.DefaultRequestHeaders.UserAgent.ParseAdd("ZapretControl/1.4");
+            _http.DefaultRequestHeaders.UserAgent.ParseAdd("ZapretControl/1.5");
         }
     }
 

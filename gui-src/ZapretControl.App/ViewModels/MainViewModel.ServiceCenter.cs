@@ -98,10 +98,13 @@ public sealed partial class MainViewModel
         RaiseManagementProperties();
         try
         {
+            var manager = new WindowsServiceManager();
+            // Проверяем право CREATE_SERVICE до остановки активного подключения:
+            // при нехватке прав текущий обход продолжает работать без изменений.
+            manager.EnsureServiceCreationAccess();
             _logger.Info($"Установка службы zapret для способа «{strategy.DisplayName}»…");
             _connections.Shutdown();
             _connection = ConnectionSnapshot.None;
-            var manager = new WindowsServiceManager();
             var cleanup = await manager.RemoveZapretServicesAsync();
             _logger.Info("Перед установкой службы: " + cleanup.ToLogString());
             await manager.InstallServiceAsync(strategy);

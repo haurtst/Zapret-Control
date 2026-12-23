@@ -62,7 +62,7 @@ public partial class App : Application
         {
             var paths = AppPaths.Discover();
             _logger = new AppLogger(paths.LogFile);
-            _logger.StartupHeader($"{DateTime.Now:yyyy-MM-dd HH:mm:ss} · Zapret Control 1.4");
+            _logger.StartupHeader($"{DateTime.Now:yyyy-MM-dd HH:mm:ss} · Zapret Control 1.5");
             _logger.Info($"Папка zapret: {paths.RootPath}");
             var isAdmin = actualAdmin || options.PreviewAdmin;
             _logger.Info(isAdmin

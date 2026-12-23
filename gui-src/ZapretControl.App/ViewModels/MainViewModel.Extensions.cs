@@ -34,7 +34,7 @@ public sealed partial class MainViewModel
     public ObservableCollection<PingGroupVm> PingGroups { get; } = new();
 
     public string InstalledZapretVersion { get; private set; } = "неизвестно";
-    public string AppTitleWithVersion => "Zapret Control 1.4";
+    public string AppTitleWithVersion => "Zapret Control 1.5";
     public string UpdateAutoText => _autoUpdateEnabled
         ? "Автопроверка: при запуске и каждые 6 часов, в том числе когда окно свёрнуто в трей."
         : "Автопроверка выключена — доступна только ручная проверка.";
